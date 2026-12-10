@@ -4,7 +4,9 @@ import type { AvatarConfig } from './types'
 type Opt<T extends string = string> = { id: T; label: string }
 
 export const HAIR_STYLES: Opt<AvatarConfig['hair']>[] = [
-  { id: 'short', label: 'Short' }, { id: 'long', label: 'Long' }, { id: 'curly', label: 'Curly' }, { id: 'bun', label: 'Bun' },
+  { id: 'straight-short', label: 'Straight, short' }, { id: 'straight-medium', label: 'Straight, medium' }, { id: 'straight-long', label: 'Straight, long' },
+  { id: 'curly-short', label: 'Curly, short' }, { id: 'curly-medium', label: 'Curly, medium' }, { id: 'curly-long', label: 'Curly, long' },
+  { id: 'bun', label: 'Bun' },
 ]
 export const FACES: Opt<AvatarConfig['face']>[] = [
   { id: 'happy', label: 'Happy' }, { id: 'calm', label: 'Calm' }, { id: 'wink', label: 'Wink' },
@@ -40,7 +42,7 @@ export const ACCENTS = [
 ]
 
 export const DEFAULT_AVATAR: AvatarConfig = {
-  hair: 'short', face: 'happy', outfit: 'tee', accessory: 'none',
+  hair: 'straight-short', face: 'happy', outfit: 'tee', accessory: 'none',
   bg: 'sun', skin: 'peach', hairColor: 'chestnut', outfitColor: 'charcoal', accent: 'rose',
 }
 
@@ -49,6 +51,9 @@ const pick = <T extends { id: string }>(list: T[], id: string | undefined) => li
 /** Datos guardados antes de que existiera un campo (o con valores raros) vuelven a los de por defecto. */
 export function normalizeAvatar(a?: Partial<AvatarConfig> | null): AvatarConfig {
   const m = { ...DEFAULT_AVATAR, ...(a ?? {}) }
+  // ids antiguos (antes de que hubiera 3 largos)
+  const OLD: Record<string, AvatarConfig['hair']> = { short: 'straight-short', long: 'straight-long', curly: 'curly-medium' }
+  m.hair = OLD[m.hair as string] ?? m.hair
   return {
     hair: pick(HAIR_STYLES, m.hair).id, face: pick(FACES, m.face).id, outfit: pick(OUTFITS, m.outfit).id, accessory: pick(ACCESSORIES, m.accessory).id,
     bg: pick(BACKGROUNDS, m.bg).id, skin: pick(SKINS, m.skin).id, hairColor: pick(HAIR_COLORS, m.hairColor).id,
