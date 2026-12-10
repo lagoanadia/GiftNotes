@@ -1,0 +1,40 @@
+{
+  "subtitle": "Diciembre 2026",
+  "title": "Mi wishlist",
+  "intro": "Hola ★ Si te apetece regalarme algo, aquí tienes ideas. Cada pestaña es una parte de mi vida.",
+  "categories": [
+    {
+      "id": "informatica", "name": "Informática", "color": "rosa",
+      "description": "Estoy haciendo un sensor que riega mis plantas solo y me avisa al móvil. Es para clase de tecnología y me faltan estas piezas.",
+      "products": [
+        { "id": "esp32", "name": "Placa ESP32", "reason": "El cerebro del proyecto, con wifi", "price": 12.99, "image": "https://images.unsplash.com/photo-1553406830-ef2513450d76?w=800", "imageAlt": "Placa electrónica azul con chips y pines", "url": "https://www.amazon.es/s?k=esp32", "priority": true },
+        { "id": "teclado", "name": "Teclado mecánico", "reason": "Para programar horas sin cansarme", "price": 59.99, "image": "https://images.unsplash.com/photo-1587829741301-dc798b83add3?w=800", "imageAlt": "Teclado blanco de ordenador", "url": "https://www.amazon.es/s?k=teclado+mecanico" },
+        { "id": "raton", "name": "Ratón inalámbrico", "reason": "El mío ya falla", "price": 25, "image": "https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?w=800", "imageAlt": "Ratón inalámbrico gris", "url": "https://www.amazon.es/s?k=raton+inalambrico" },
+        { "id": "cascos", "name": "Cascos", "reason": "Para concentrarme", "price": 45, "image": "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=800", "imageAlt": "Cascos negros sobre fondo amarillo", "url": "https://www.amazon.es/s?k=cascos+inalambricos" }
+      ]
+    },
+    {
+      "id": "clase", "name": "Clase", "color": "amarillo",
+      "description": "Cositas para que estudiar sea más bonito y ordenado este curso.",
+      "products": [
+        { "id": "lapices", "name": "Lápices de colores", "reason": "Para mis apuntes bonitos", "price": 12, "image": "https://images.unsplash.com/photo-1513542789411-b6a5d4f31634?w=800", "imageAlt": "Lápices de colores en fila", "url": "https://www.amazon.es/s?k=lapices+de+colores" },
+        { "id": "libro", "name": "Un libro bonito", "reason": "Para leer en el bus", "price": 18, "image": "https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=800", "imageAlt": "Libro negro sobre una mesa de madera", "url": "https://www.amazon.es/s?k=libro" }
+      ]
+    },
+    {
+      "id": "casa", "name": "Casa", "color": "verde",
+      "description": "Mi cuarto necesita un poco de amor 🌿",
+      "products": [
+        { "id": "planta", "name": "Planta pequeña", "reason": "Para la mesa de estudio", "price": 10, "image": "https://images.unsplash.com/photo-1485955900006-10f4d324d411?w=800", "imageAlt": "Planta suculenta en una maceta verde agua", "url": "https://www.amazon.es/s?k=planta+suculenta" },
+        { "id": "taza", "name": "Taza bonita", "reason": "Para el té de la tarde", "price": 9, "image": "https://images.unsplash.com/photo-1514228742587-6b1558fcca3d?w=800", "imageAlt": "Taza blanca de cerámica", "url": "https://www.amazon.es/s?k=taza+ceramica" }
+      ]
+    },
+    {
+      "id": "ropa", "name": "Ropa", "color": "azul",
+      "description": "Cosas que me pondría todos los días.",
+      "products": [
+        { "id": "zapas", "name": "Zapatillas rojas", "reason": "Las mías están rotas", "price": 65, "image": "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=800", "imageAlt": "Zapatilla deportiva roja", "url": "https://www.amazon.es/s?k=zapatillas+rojas" }
+      ]
+    }
+  ]
+}

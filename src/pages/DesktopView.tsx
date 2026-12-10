@@ -1,0 +1,112 @@
+import { useEffect, useRef } from 'react'
+import type { Category, Gifts, Wishlist } from '../types'
+import Link from '../components/Link'
+import Photo from '../components/Photo'
+import ProductDetail from '../components/ProductDetail'
+import { navigate } from '../router'
+import { price } from '../format'
+
+type Props = { data: Wishlist; gifts: Gifts; catId?: string; productId?: string; onGifted: (id: string) => void }
+
+const DOT: Record<string, string> = { rosa: '#fdf0c2', amarillo: '#f9e19a', verde: '#f2cf6b', azul: '#e3b23c' }
+
+type CardsProps = { cat: Category; gifts: Gifts; from: string }
+
+function Cards({ cat, gifts, from }: CardsProps) {
+  if (cat.products.length === 0) return <p className="mac-empty">Todavía no hay nada aquí ★</p>
+  return (
+    <ul className="mac-cards">
+      {cat.products.map((p) => {
+        const gifted = !!gifts[p.id]
+        return (
+          <li key={p.id}>
+            <Link to={`/c/${cat.id}/${p.id}?from=${encodeURIComponent(from)}`} className={`mac-card${gifted ? ' gifted' : ''}`}>
+              <span className="mac-img"><Photo src={p.image} alt={p.imageAlt} />{gifted && <span className="mac-badge">🎁 Regalado</span>}</span>
+              <span className="mac-card-t">
+                <span className="mac-name">{p.name}</span>
+                <span className="mac-price">{price(p.price)}</span>
+              </span>
+            </Link>
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
+
+export default function DesktopView({ data, gifts, catId, productId, onGifted }: Props) {
+  const dialog = useRef<HTMLDialogElement>(null)
+  const active = data.categories.find((c) => c.id === catId)
+  const prodCat = productId ? active : undefined
+  const product = prodCat?.products.find((p) => p.id === productId)
+  const from = new URLSearchParams(window.location.search).get('from')
+  const listPath = from && from.startsWith('/') ? from : '/'
+  const showOnly = productId ? (listPath.startsWith('/c/') ? active : undefined) : active
+
+  useEffect(() => {
+    document.title = product ? `${product.name} · ${data.title}` : active ? `${active.name} · ${data.title}` : data.title
+  }, [product, active, data.title])
+
+  useEffect(() => {
+    const d = dialog.current
+    if (!d) return
+    if (product && !d.open) d.showModal()
+    if (!product && d.open) d.close()
+  }, [product])
+
+  const here = showOnly ? `/c/${showOnly.id}` : '/'
+
+  return (
+    <div className="mac-bg">
+      <a className="skip" href="#contenido">Saltar al contenido</a>
+      <div className="mac-win">
+        <header className="mac-bar">
+          <nav aria-label="Secciones" className="mac-seg">
+            <Link to="/" className={!showOnly ? 'on' : ''} current={!showOnly}>Todo</Link>
+            {data.categories.map((c) => (
+              <Link key={c.id} to={`/c/${c.id}`} className={showOnly?.id === c.id ? 'on' : ''} current={showOnly?.id === c.id}>
+                <i style={{ background: DOT[c.color] }} aria-hidden="true" />{c.name}
+              </Link>
+            ))}
+          </nav>
+        </header>
+
+        <main id="contenido" className="mac-main">
+          {!showOnly ? (
+            <section className="mac-hero">
+              {data.subtitle && <p className="eyebrow">{data.subtitle}</p>}
+              <h1 className="mac-title">{data.title} <span aria-hidden="true">★</span></h1>
+              {data.intro && <p className="mac-intro">{data.intro}</p>}
+            </section>
+          ) : (
+            <section className="mac-hero">
+              <h1 className="mac-title">{showOnly.name}</h1>
+              {showOnly.description && <p className="mac-intro">{showOnly.description}</p>}
+            </section>
+          )}
+          {(showOnly ? [showOnly] : data.categories).map((c) => (
+            <section key={c.id} className="mac-col" aria-label={c.name}>
+              {!showOnly && <h2 className="mac-col-h"><i style={{ background: DOT[c.color] }} aria-hidden="true" /><Link to={`/c/${c.id}`}>{c.name}</Link><span className="mac-count">{c.products.length}</span></h2>}
+              <Cards cat={c} gifts={gifts} from={here} />
+            </section>
+          ))}
+        </main>
+      </div>
+
+      <dialog ref={dialog} className="mac-dialog" aria-label={product?.name}
+        onClose={() => { if (product) navigate(listPath) }}
+        onClick={(e) => { if (e.target === dialog.current) dialog.current?.close() }}>
+        {product && prodCat && (
+          <div className="mac-detail">
+            <div className={`mac-detail-img${gifts[product.id] ? ' gifted' : ''}`}><Photo src={product.image} alt={product.imageAlt} /></div>
+            <div className="mac-detail-t">
+              <p className="eyebrow">{prodCat.name}</p>
+              <ProductDetail product={product} gifted={!!gifts[product.id]} onGifted={onGifted} headingLevel={2} />
+            </div>
+            <button className="mac-close" aria-label="Cerrar" onClick={() => dialog.current?.close()}>✕</button>
+          </div>
+        )}
+      </dialog>
+    </div>
+  )
+}

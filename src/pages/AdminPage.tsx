@@ -1,0 +1,298 @@
+import { useRef, useEffect, useState } from 'react'
+import type { Category, Gifts, Product, TabColor, Wishlist } from '../types'
+import Link from '../components/Link'
+import Photo from '../components/Photo'
+import AutoTextarea from '../components/AutoTextarea'
+import { fetchWishlist } from '../useWishlist'
+import { price } from '../format'
+
+type Props = { onSaved: () => void }
+
+const COLORS: { id: TabColor; label: string }[] = [
+  { id: 'rosa', label: 'Rosa' }, { id: 'amarillo', label: 'Amarillo' }, { id: 'verde', label: 'Verde' }, { id: 'azul', label: 'Azul' },
+]
+const uid = () => Math.random().toString(36).slice(2, 10)
+const slug = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+
+async function shrink(file: File): Promise<Blob> {
+  const img = await createImageBitmap(file)
+  const scale = Math.min(1, 1200 / Math.max(img.width, img.height))
+  const c = document.createElement('canvas')
+  c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale)
+  c.getContext('2d')!.drawImage(img, 0, 0, c.width, c.height)
+  return new Promise((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error('img'))), 'image/jpeg', 0.85))
+}
+
+function move<T>(arr: T[], i: number, d: number) {
+  const j = i + d
+  if (j < 0 || j >= arr.length) return arr
+  const a = [...arr]; [a[i], a[j]] = [a[j], a[i]]; return a
+}
+
+export default function AdminPage({ onSaved }: Props) {
+  const [pw, setPw] = useState(() => sessionStorage.getItem('wl-pw') ?? '')
+  const [authed, setAuthed] = useState(false)
+  const [draft, setDraft] = useState<Wishlist | null>(null)
+  const [gifts, setGifts] = useState<Gifts>({})
+  const [sel, setSel] = useState(0)
+  const [openProd, setOpenProd] = useState<string | null>(null)
+  const [dirty, setDirty] = useState(false)
+  const [status, setStatus] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [view, setView] = useState<'edit' | 'all'>('edit')
+
+  const saveRef = useRef<() => void>(() => {})
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); saveRef.current() }
+    }
+    window.addEventListener('keydown', k)
+    return () => window.removeEventListener('keydown', k)
+  }, [])
+
+  useEffect(() => { document.title = 'Editar · Wishlist' }, [])
+  useEffect(() => {
+    if (!dirty) return
+    const h = (e: BeforeUnloadEvent) => { e.preventDefault() }
+    window.addEventListener('beforeunload', h)
+    return () => window.removeEventListener('beforeunload', h)
+  }, [dirty])
+  useEffect(() => { if (pw) void login(pw, true) }, []) // eslint-disable-line react-hooks/exhaustive-deps
+
+  async function login(p: string, silent = false) {
+    const r = await fetch('/api/login', { method: 'POST', headers: { 'x-admin-password': p } }).catch(() => null)
+    if (!r?.ok) { if (!silent) setStatus('Contraseña incorrecta'); sessionStorage.removeItem('wl-pw'); return }
+    sessionStorage.setItem('wl-pw', p)
+    const { data, gifts } = await fetchWishlist(p)
+    setDraft(data); setGifts(gifts); setAuthed(true); setStatus('')
+  }
+
+  if (!authed || !draft) {
+    return (
+      <div className="desk admin-desk">
+        <main className="book login" id="contenido">
+          <form onSubmit={(e) => { e.preventDefault(); void login(pw) }}>
+            <p className="eyebrow">Solo para ti</p>
+            <h1 className="title">Editar wishlist</h1>
+            <label className="lb" htmlFor="pw">Contraseña</label>
+            <input id="pw" className="input" type="password" autoComplete="current-password" value={pw} onChange={(e) => setPw(e.target.value)} />
+            <button className="btn dark" type="submit">Entrar</button>
+            <p className="error" role="alert">{status}</p>
+          </form>
+        </main>
+      </div>
+    )
+  }
+
+  const d = draft
+  const update = (next: Wishlist) => { setDraft(next); setDirty(true); setStatus('') }
+  const cat = d.categories[sel] as Category | undefined
+  const setCat = (patch: Partial<Category>) =>
+    update({ ...d, categories: d.categories.map((c, i) => (i === sel ? { ...c, ...patch } : c)) })
+  const setProd = (pi: number, patch: Partial<Product>) =>
+    cat && setCat({ products: cat.products.map((p, i) => (i === pi ? { ...p, ...patch } : p)) })
+
+  async function upload(pi: number, file: File) {
+    setStatus('Subiendo foto…')
+    try {
+      const r = await fetch('/api/upload', { method: 'POST', headers: { 'x-admin-password': pw, 'Content-Type': 'image/jpeg' }, body: await shrink(file) })
+      if (!r.ok) throw new Error()
+      setProd(pi, { image: (await r.json()).url })
+      setStatus('Foto lista. No olvides guardar.')
+    } catch { setStatus('No se pudo subir la foto.') }
+  }
+
+  async function removeGift(productId: string) {
+    if (!confirm('¿Quitar la marca de regalado? Volverá a aparecer como libre.')) return
+    const r = await fetch(`/api/gift?productId=${encodeURIComponent(productId)}`, { method: 'DELETE', headers: { 'x-admin-password': pw } })
+    if (r.ok) { const g = { ...gifts }; delete g[productId]; setGifts(g); setStatus('Marca quitada.') }
+  }
+
+  saveRef.current = () => { if (dirty && !busy) save() }
+  async function save() {
+    const bad = d.categories.find((c) => !c.name.trim())
+    if (bad) return setStatus('Hay una pestaña sin nombre.')
+    setBusy(true); setStatus('Guardando…')
+    const r = await fetch('/api/wishlist', { method: 'PUT', headers: { 'x-admin-password': pw, 'Content-Type': 'application/json' }, body: JSON.stringify(d) }).catch(() => null)
+    setBusy(false)
+    if (r?.ok) { setDirty(false); setStatus('¡Guardado! ✓'); onSaved() } else setStatus('Error al guardar. Prueba otra vez.')
+  }
+
+  function moveProduct(fromCat: number, pid: string, toId: string) {
+    const to = d.categories.findIndex((c) => c.id === toId)
+    if (to === -1 || to === fromCat) return
+    const p = d.categories[fromCat].products.find((x) => x.id === pid)
+    if (!p) return
+    update({ ...d, categories: d.categories.map((c, i) =>
+      i === fromCat ? { ...c, products: c.products.filter((x) => x.id !== pid) }
+      : i === to ? { ...c, products: [...c.products, p] } : c) })
+  }
+
+  function addSection() {
+    const name = prompt('Nombre de la nueva pestaña')?.trim()
+    if (!name) return
+    let id = slug(name) || uid()
+    while (d.categories.some((c) => c.id === id)) id = `${id}-${uid().slice(0, 3)}`
+    const color = COLORS[d.categories.length % 4].id
+    update({ ...d, categories: [...d.categories, { id, name, color, description: '', products: [] }] })
+    setSel(d.categories.length); setOpenProd(null)
+  }
+
+  return (
+    <div className="desk admin-desk">
+      <main className="book admin" id="contenido">
+        <header className="admin-head">
+          <p className="eyebrow">/admin · editando</p>
+          <span className="save-wrap">
+            <button className={`save-ico${dirty ? ' dirty' : ''}`} onClick={save} disabled={busy || !dirty}
+              aria-label={dirty ? 'Guardar cambios (Ctrl+S)' : 'Todo guardado'} title={dirty ? 'Guardar (Ctrl+S)' : 'Guardado'}>
+              {busy ? '…' : dirty ? '💾' : '✓'}
+            </button>
+            <span className="save-txt" role="status">{status || (dirty ? 'Sin guardar' : 'Guardado')}</span>
+            <Link to="/" className="back small">Ver la web ›</Link>
+          </span>
+        </header>
+
+        <nav className="view-tabs" aria-label="Vistas">
+          <button aria-pressed={view === 'edit'} onClick={() => setView('edit')}>✏️ Editar</button>
+          <button aria-pressed={view === 'all'} onClick={() => setView('all')}>🗂️ Todos los regalos</button>
+        </nav>
+
+        {view === 'all' ? (
+          <section className="block" aria-labelledby="h-all">
+            <h1 id="h-all" className="title">Todos los regalos</h1>
+            <table className="all-table">
+              <thead><tr><th scope="col">Regalo</th><th scope="col">Precio</th><th scope="col">Categoría</th></tr></thead>
+              <tbody>
+                {d.categories.flatMap((c, ci) => c.products.map((p) => (
+                  <tr key={p.id}>
+                    <td><span className="all-name">{p.image ? <img src={p.image} alt="" className="all-img" /> : <span className="all-img">★</span>}{p.name || 'Sin nombre'}{gifts[p.id] && <span className="giver">🎁</span>}</span></td>
+                    <td className="all-price">{p.price ? price(p.price) : "—"}</td>
+                    <td>
+                      <span className="sel-wrap">
+                        <i className={`sel-dot c-${c.color}`} aria-hidden="true" />
+                        <select className="sel" aria-label={`Categoría de ${p.name}`} value={c.id} onChange={(e) => moveProduct(ci, p.id, e.target.value)}>
+                          {d.categories.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
+                        </select>
+                      </span>
+                    </td>
+                  </tr>
+                )))}
+              </tbody>
+            </table>
+            {d.categories.every((c) => c.products.length === 0) && <p className="status">Aún no hay regalos.</p>}
+          </section>
+        ) : (<>
+        <section aria-labelledby="h-general" className="block">
+          <h1 id="h-general" className="title">Portada</h1>
+          <label className="lb" htmlFor="f-sub">Subtítulo</label>
+          <input id="f-sub" className="line" value={d.subtitle} onChange={(e) => update({ ...d, subtitle: e.target.value })} />
+          <label className="lb" htmlFor="f-title">Título</label>
+          <input id="f-title" className="line serif" value={d.title} onChange={(e) => update({ ...d, title: e.target.value })} />
+          <label className="lb" htmlFor="f-intro">Presentación</label>
+          <AutoTextarea id="f-intro" className="line" value={d.intro} onChange={(e) => update({ ...d, intro: e.target.value })} />
+        </section>
+
+        <section aria-labelledby="h-tabs" className="block">
+          <h2 id="h-tabs" className="title sm">Pestañas</h2>
+          <div className="chips" role="tablist" aria-label="Elegir pestaña">
+            {d.categories.map((c, i) => (
+              <button key={c.id} role="tab" aria-selected={i === sel} className={`chip c-${c.color}`} onClick={() => { setSel(i); setOpenProd(null) }}>
+                {c.name || 'Sin nombre'}
+              </button>
+            ))}
+            <button className="chip add-chip" onClick={addSection}>＋ Nueva</button>
+          </div>
+
+          {cat && (
+            <div role="tabpanel" aria-label={cat.name} className="panel">
+              <fieldset className="swatches">
+                <legend className="lb">Color</legend>
+                {COLORS.map((col) => (
+                  <label key={col.id} className={`swatch c-${col.id}`}>
+                    <input type="radio" name="color" checked={cat.color === col.id} onChange={() => setCat({ color: col.id })} />
+                    <span className="sr-only">{col.label}</span>
+                  </label>
+                ))}
+              </fieldset>
+              <label className="lb" htmlFor="f-name">Nombre</label>
+              <input id="f-name" className="line serif" value={cat.name} onChange={(e) => setCat({ name: e.target.value })} />
+              <label className="lb" htmlFor="f-desc">¿De qué va?</label>
+              <AutoTextarea id="f-desc" className="line" value={cat.description} onChange={(e) => setCat({ description: e.target.value })} />
+              <div className="row-actions">
+                <button className="mini-btn" disabled={sel === 0} onClick={() => { update({ ...d, categories: move(d.categories, sel, -1) }); setSel(sel - 1) }}>↑ Subir</button>
+                <button className="mini-btn" disabled={sel === d.categories.length - 1} onClick={() => { update({ ...d, categories: move(d.categories, sel, 1) }); setSel(sel + 1) }}>↓ Bajar</button>
+                <button className="mini-btn danger" onClick={() => {
+                  if (!confirm(`¿Borrar la pestaña "${cat.name}" y todo lo que tiene?`)) return
+                  update({ ...d, categories: d.categories.filter((_, i) => i !== sel) }); setSel(Math.max(0, sel - 1))
+                }}>Borrar pestaña</button>
+              </div>
+
+              <h3 className="lb list-h">Regalos</h3>
+              <ul className="mini-list">
+                {cat.products.map((p, pi) => {
+                  const open = openProd === p.id
+                  const giver = gifts[p.id]
+                  return (
+                    <li key={p.id}>
+                      <button className="mini" aria-expanded={open} onClick={() => setOpenProd(open ? null : p.id)}>
+                        <Photo className="mini-img" src={p.image} alt="" />
+                        <span className="mini-name">{p.name || 'Nuevo regalo'}</span>
+                        {giver && <span className="giver">🎁 {giver === true ? 'Regalado' : giver}</span>}
+                        <span className="mini-price">{price(p.price)}</span>
+                        <span className="chev" aria-hidden="true">{open ? '⌃' : '⌄'}</span>
+                      </button>
+                      {open && (
+                        <div className="prod-edit">
+                          <div className="photo-row">
+                            <Photo className="edit-img" src={p.image} alt="" />
+                            <label className="btn small">
+                              {p.image ? 'Cambiar foto' : 'Añadir foto'}
+                              <input type="file" accept="image/*" className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; if (f) void upload(pi, f); e.target.value = '' }} />
+                            </label>
+                          </div>
+                          <label className="lb" htmlFor={`n-${p.id}`}>Nombre</label>
+                          <AutoTextarea id={`n-${p.id}`} className="line" value={p.name} onChange={(e) => setProd(pi, { name: e.target.value })} />
+                          <label className="lb" htmlFor={`r-${p.id}`}>Por qué lo quiero</label>
+                          <AutoTextarea id={`r-${p.id}`} className="line" value={p.reason} onChange={(e) => setProd(pi, { reason: e.target.value })} />
+                          <div className="two">
+                            <div>
+                              <label className="lb" htmlFor={`p-${p.id}`}>Precio (€)</label>
+                              <input id={`p-${p.id}`} className="line" type="number" min="0" step="0.01" inputMode="decimal" value={Number.isFinite(p.price) ? p.price : ''} onChange={(e) => setProd(pi, { price: e.target.valueAsNumber })} />
+                            </div>
+                            <div>
+                              <label className="lb" htmlFor={`a-${p.id}`}>Describe la foto</label>
+                              <AutoTextarea id={`a-${p.id}`} className="line" value={p.imageAlt} placeholder="Ej: cascos negros" onChange={(e) => setProd(pi, { imageAlt: e.target.value })} />
+                            </div>
+                          </div>
+                          <label className="lb" htmlFor={`u-${p.id}`}>Enlace de la tienda</label>
+                          <input id={`u-${p.id}`} className="line" type="url" inputMode="url" placeholder="https://" value={p.url} onChange={(e) => setProd(pi, { url: e.target.value })} />
+                          <label className="check">
+                            <input type="checkbox" checked={!!p.priority} onChange={(e) => setProd(pi, { priority: e.target.checked })} />
+                            <span>★ Me hace mucha ilusión</span>
+                          </label>
+                          {giver && <button className="mini-btn" onClick={() => void removeGift(p.id)}>Quitar "regalado"</button>}
+                          <div className="row-actions">
+                            <button className="mini-btn" disabled={pi === 0} onClick={() => setCat({ products: move(cat.products, pi, -1) })}>↑</button>
+                            <button className="mini-btn" disabled={pi === cat.products.length - 1} onClick={() => setCat({ products: move(cat.products, pi, 1) })}>↓</button>
+                            <button className="mini-btn danger" onClick={() => { if (confirm(`¿Borrar "${p.name || 'este regalo'}"?`)) { setCat({ products: cat.products.filter((_, i) => i !== pi) }); setOpenProd(null) } }}>Borrar</button>
+                          </div>
+                        </div>
+                      )}
+                    </li>
+                  )
+                })}
+              </ul>
+              <button className="dashed" onClick={() => {
+                const p: Product = { id: uid(), name: '', reason: '', price: 0, image: '', imageAlt: '', url: '' }
+                setCat({ products: [...cat.products, p] }); setOpenProd(p.id)
+              }}>＋ Añadir regalo</button>
+            </div>
+          )}
+        </section>
+
+        </>)}
+      </main>
+    </div>
+  )
+}
