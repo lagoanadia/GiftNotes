@@ -588,3 +588,4 @@ textarea.line { resize: none; overflow: hidden; min-height: 44px; }
 .av-g1 { stop-color: color-mix(in srgb, var(--hair-base) 72%, #000); }
 .av-hair-sh { fill: color-mix(in srgb, var(--hair-base) 50%, #000); }
 .av-mouth { fill: #7a2c2c; } .av-tongue { fill: #f2788a; }
+.av-overall { fill: color-mix(in srgb, var(--outfit-color) 72%, #000); }

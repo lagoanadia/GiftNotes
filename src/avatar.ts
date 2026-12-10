@@ -37,8 +37,8 @@ const OLD_FACE: Record<string, Pick<AvatarConfig, 'eyes' | 'brows' | 'mouth'>> =
   surprised: { eyes: 'wide', brows: 'raised', mouth: 'o' }, cool: { eyes: 'closed', brows: 'flat', mouth: 'smirk' },
 }
 export const OUTFITS: Opt<AvatarConfig['outfit']>[] = [
-  { id: 'tee', label: 'T-shirt' }, { id: 'hoodie', label: 'Hoodie' }, { id: 'collar', label: 'Collar' },
-  { id: 'turtleneck', label: 'Turtleneck' }, { id: 'vneck', label: 'V-neck' }, { id: 'jacket', label: 'Jacket' },
+  { id: 'tee', label: 'T-shirt' }, { id: 'hoodie', label: 'Hoodie' }, { id: 'overall', label: 'Overalls' },
+  { id: 'turtleneck', label: 'Turtleneck' }, { id: 'vneck', label: 'V-neck' }, { id: 'striped', label: 'Striped top' },
 ]
 export const ACCESSORIES: AccOpt[] = [
   { id: 'glasses', label: 'Glasses', for: 'both' }, { id: 'sunglasses', label: 'Sunglasses', for: 'both' },
@@ -100,10 +100,11 @@ export function normalizeAvatar(a?: Partial<AvatarConfig> & { accessory?: string
   // ids antiguos: pelo sin largos y un solo accesorio
   const OLD: Record<string, HairId> = { short: 'straight-short', long: 'straight-long', curly: 'curly-medium' }
   const rawHair = OLD[m.hair as string] ?? m.hair
+  const OLD_OUTFIT: Record<string, AvatarConfig['outfit']> = { collar: 'overall', jacket: 'striped' }
   const rawAcc = Array.isArray(a?.accessories) ? a!.accessories! : a?.accessory && a.accessory !== 'none' ? [a.accessory as AccessoryId] : []
   const gender = pick(GENDERS, m.gender).id
   const base: AvatarConfig = {
-    gender, hair: pick(HAIR_STYLES, rawHair).id, eyes: pick(EYES, m.eyes).id, brows: pick(BROWS, m.brows).id, mouth: pick(MOUTHS, m.mouth).id, outfit: pick(OUTFITS, m.outfit).id,
+    gender, hair: pick(HAIR_STYLES, rawHair).id, eyes: pick(EYES, m.eyes).id, brows: pick(BROWS, m.brows).id, mouth: pick(MOUTHS, m.mouth).id, outfit: pick(OUTFITS, OLD_OUTFIT[m.outfit as string] ?? m.outfit).id,
     accessories: [...new Set(rawAcc.filter((x) => ACCESSORIES.some((o) => o.id === x)))],
     bg: pick(BACKGROUNDS, m.bg).id, skin: pick(SKINS, m.skin).id, hairColor: pick(HAIR_COLORS, m.hairColor).id,
     outfitColor: pick(OUTFIT_COLORS, m.outfitColor).id, accent: pick(ACCENTS, m.accent).id,

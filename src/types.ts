@@ -45,7 +45,7 @@ export type AvatarConfig = {
   eyes: EyesId
   brows: BrowsId
   mouth: MouthId
-  outfit: 'tee' | 'hoodie' | 'collar' | 'turtleneck' | 'vneck' | 'jacket'
+  outfit: 'tee' | 'hoodie' | 'overall' | 'turtleneck' | 'vneck' | 'striped'
   /** Se pueden llevar varios a la vez. */
   accessories: AccessoryId[]
   /** Ids de la paleta (ver src/avatar.ts), no colores sueltos. */

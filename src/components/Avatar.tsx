@@ -16,7 +16,6 @@ const BROW_PATHS: Record<AvatarConfig['brows'], [string, string]> = {
 const FACE = 'M56 78 C 56 62 76 56 100 56 C 124 56 144 62 144 78 C 144 87 144 97 144 106 C 144 130 124 142 100 142 C 76 142 56 130 56 106 C 56 97 56 87 56 78 Z'
 const FACE_MAN = 'M56 78 C 56 62 76 56 100 56 C 124 56 144 62 144 78 C 144 87 144 98 144 108 C 144 132 126 144 100 144 C 74 144 56 132 56 108 C 56 98 56 87 56 78 Z'
 const SHIRT = 'M26 200 C 30 174 60 162 82 160 C 90 176 110 176 118 160 C 140 162 170 174 174 200 Z'
-const SHIRT_C = 'M26 200 C 30 174 60 162 80 160 C 88 168 94 176 100 184 C 106 176 112 168 120 160 C 140 162 170 174 174 200 Z'
 const SHIRT_V = 'M26 200 C 30 174 60 162 80 160 C 88 172 94 182 100 192 C 106 182 112 172 120 160 C 140 162 170 174 174 200 Z'
 
 /** Una forma del peinado (círculo, elipse o trazo Bézier). */
@@ -41,7 +40,7 @@ type Props = { config: AvatarConfig; className?: string; /** miniatura de un sel
 /** Dibujo SVG del avatar (estilo cartoon con contorno). Todo son curvas Bézier y los colores salen de variables CSS (ver avatarVars). */
 export default function Avatar({ config, className, thumb, view = '0 0 200 200' }: Props) {
   const uid = 'av-' + useId().replace(/[^a-zA-Z0-9]/g, '')
-  const clip = uid + 'c', grad = uid + 'g', face = uid + 'f', mclip = uid + 'm'
+  const clip = uid + 'c', grad = uid + 'g', face = uid + 'f', mclip = uid + 'm', sclip = uid + 's'
   const { gender, hair, eyes, brows, mouth, outfit, accessories } = config
   const has = (id: string) => (accessories as string[]).includes(id)
   const man = gender === 'man'
@@ -59,6 +58,7 @@ export default function Avatar({ config, className, thumb, view = '0 0 200 200' 
       <defs>
         <clipPath id={clip}><circle cx="100" cy="100" r={R} /></clipPath>
         <clipPath id={mclip}><path d="M87 119 C 89 134 111 134 113 119 Z" /></clipPath>
+        <clipPath id={sclip}><path d={SHIRT} /></clipPath>
         <clipPath id={face}><path d={man ? FACE_MAN : FACE} /></clipPath>
         <linearGradient id={grad} gradientUnits="userSpaceOnUse" x1="0" y1="10" x2="0" y2="110">
           <stop offset="0" className="av-g0" /><stop offset="1" className="av-g1" />
@@ -72,32 +72,38 @@ export default function Avatar({ config, className, thumb, view = '0 0 200 200' 
 
         <g id={lid('back-hair')}>
           {def.back && <Mass shapes={[...def.back, ...(def.front ?? [])]} grad={grad} />}
-          {outfit === 'hoodie' && <path className="av-outfit-dk av-ln" d="M64 168 C 64 148 80 134 100 134 C 120 134 136 148 136 168 C 120 162 80 162 64 168 Z" />}
         </g>
 
         <g id={lid('neck-shadow')}>
           <path className="av-skin av-ln" d={`M${83 - nx} 128 C ${83 - nx} 144 ${81 - nx} 154 ${79 - nx} 164 C 92 178 108 178 ${121 + nx} 164 C ${119 + nx} 154 ${117 + nx} 144 ${117 + nx} 128 Z`} />
           <path className="av-skin-sh" opacity=".55" d={`M${83 - nx} 128 C 92 146 108 146 ${117 + nx} 128 C 105 128 95 128 ${83 - nx} 128 Z`} />
-          {(outfit === 'vneck' || outfit === 'jacket') && <path className="av-skin" d="M80 160 C 88 172 94 182 100 192 C 106 182 112 172 120 160 Z" />}
-          {outfit === 'collar' && <path className="av-skin" d="M80 160 C 88 168 94 176 100 184 C 106 176 112 168 120 160 Z" />}
+          {outfit === 'vneck' && <path className="av-skin" d="M80 160 C 88 172 94 182 100 192 C 106 182 112 172 120 160 Z" />}
         </g>
 
         <g id={lid('shoulders-outfit')}>
-          <path className="av-outfit av-ln" d={outfit === 'vneck' || outfit === 'jacket' ? SHIRT_V : outfit === 'collar' ? SHIRT_C : SHIRT} />
-          {outfit === 'tee' && <path className="avs-outfit-dk" strokeWidth="3.5" d="M85 164 C 92 176 108 176 115 164" />}
-          {outfit === 'vneck' && <path className="avs-outfit-dk" strokeWidth="3.5" d="M84 163 C 90 172 96 181 100 187 C 104 181 110 172 116 163" />}
+          <path className="av-outfit av-ln" d={outfit === 'vneck' ? SHIRT_V : SHIRT} />
+          {outfit === 'tee' && <path className="av-outfit-dk av-ln" strokeWidth="3" d="M82 160 C 90 176 110 176 118 160 C 120 160 121 160 122 161 C 112 183 88 183 78 161 C 79 160 80 160 82 160 Z" />}
+          {outfit === 'vneck' && <path className="av-outfit-dk av-ln" strokeWidth="3" d="M80 160 C 88 172 94 182 100 192 C 106 182 112 172 120 160 C 122 160 123 161 124 162 C 114 180 106 192 100 199 C 94 192 86 180 76 162 C 77 161 78 160 80 160 Z" />}
+          {outfit === 'striped' && <>
+            <g clipPath={`url(#${sclip})`}>
+              {[178, 188, 198].map((y) => <path key={y} className="av-outfit-lt" d={`M20 ${y} C 70 ${y - 7} 130 ${y - 7} 180 ${y} C 180 ${y + 2} 180 ${y + 4} 180 ${y + 5} C 130 ${y - 2} 70 ${y - 2} 20 ${y + 5} C 20 ${y + 4} 20 ${y + 2} 20 ${y} Z`} />)}
+            </g>
+            <path className="av-lnline" strokeWidth="3.5" d={SHIRT} />
+            <path className="av-outfit-dk av-ln" strokeWidth="3" d="M82 160 C 90 176 110 176 118 160 C 120 160 121 160 122 161 C 112 183 88 183 78 161 C 79 160 80 160 82 160 Z" />
+          </>}
+          {outfit === 'overall' && <>
+            <path className="av-outfit-dk av-ln" strokeWidth="3" d="M82 160 C 90 176 110 176 118 160 C 120 160 121 160 122 161 C 112 183 88 183 78 161 C 79 160 80 160 82 160 Z" />
+            <path className="av-overall av-ln" strokeWidth="3" d="M66 164 C 70 161 76 161 80 162 C 82 170 84 178 86 188 C 82 189 78 189 74 188 C 71 180 68 172 66 164 Z" />
+            <path className="av-overall av-ln" strokeWidth="3" d="M134 164 C 130 161 124 161 120 162 C 118 170 116 178 114 188 C 118 189 122 189 126 188 C 129 180 132 172 134 164 Z" />
+            <path className="av-overall av-ln" strokeWidth="3" d="M74 186 C 88 184 112 184 126 186 C 128 190 129 195 130 200 C 110 200 90 200 70 200 C 71 195 72 190 74 186 Z" />
+            <circle className="av-outfit-lt" cx="80" cy="190" r="2.4" /><circle className="av-outfit-lt" cx="120" cy="190" r="2.4" />
+          </>}
           {outfit === 'hoodie' && <>
-            <path className="av-outfit-dk av-ln" strokeWidth="3" d="M72 158 C 78 186 122 186 128 158 C 120 174 80 174 72 158 Z" />
-            <path className="avs-outfit-lt" strokeWidth="3" d="M90 178 C 89 187 90 194 88 200" />
-            <path className="avs-outfit-lt" strokeWidth="3" d="M110 178 C 111 187 110 194 112 200" />
-          </>}
-          {outfit === 'collar' && <>
-            <path className="av-outfit-lt av-ln" strokeWidth="3" d="M80 160 C 74 168 70 174 68 180 C 80 180 92 184 100 192 C 92 180 86 168 80 160 Z" />
-            <path className="av-outfit-lt av-ln" strokeWidth="3" d="M120 160 C 126 168 130 174 132 180 C 120 180 108 184 100 192 C 108 180 114 168 120 160 Z" />
-          </>}
-          {outfit === 'jacket' && <>
-            <path className="av-outfit-dk av-ln" strokeWidth="3" d="M80 160 C 72 174 68 188 66 200 C 80 198 92 196 100 200 C 98 184 90 170 80 160 Z" />
-            <path className="av-outfit-dk av-ln" strokeWidth="3" d="M120 160 C 128 174 132 188 134 200 C 120 198 108 196 100 200 C 102 184 110 170 120 160 Z" />
+            <path className="av-outfit-dk av-ln" d="M56 170 C 52 146 74 134 100 134 C 126 134 148 146 144 170 C 130 182 70 182 56 170 Z" />
+            <path className="av-skin av-ln" d="M83 142 C 83 156 81 164 79 170 C 92 182 108 182 121 170 C 119 164 117 156 117 142 Z" />
+            <path className="av-outfit-dk av-ln" strokeWidth="3" d="M80 166 C 90 182 110 182 120 166 C 123 166 125 168 127 170 C 115 192 85 192 73 170 C 75 168 77 166 80 166 Z" />
+            <path className="avs-outfit-lt" strokeWidth="3" d="M92 188 C 91 193 92 198 90 200" />
+            <path className="avs-outfit-lt" strokeWidth="3" d="M108 188 C 109 193 108 198 110 200" />
           </>}
           {outfit === 'turtleneck' && <>
             <path className="av-outfit" d="M79 130 C 79 144 79 154 78 163 C 90 178 110 178 122 163 C 121 154 121 144 121 130 C 110 134 90 134 79 130 Z" />
