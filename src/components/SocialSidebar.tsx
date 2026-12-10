@@ -47,7 +47,7 @@ export default function SocialSidebar({ data, owner, base, panel }: Props) {
         {session ? (
           <>
             <p className="social-h">Tu cuenta · @{session.username}</p>
-            <Link to={`/u/${session.username}`} current={mine && !panel}><Icon name="star" /> Mi wishlist</Link>
+            <Link to={`/u/${session.username}`} current={mine && !panel && !window.location.pathname.startsWith('/amigos')}><Icon name="star" /> Mi wishlist</Link>
             <Link to="/admin" current={!!panel}><Icon name="pencil" /> Mi panel</Link>
             {panel && <div className="social-sub" role="group" aria-label="Secciones del panel">
               <button type="button" aria-pressed={panel.view === 'edit'} onClick={() => panel.setView('edit')}><Icon name="home" /> Portada y categorías</button>

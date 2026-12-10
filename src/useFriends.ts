@@ -4,15 +4,16 @@ import { authHeaders, useSession } from './auth'
 export type Friends = { friends: string[]; incoming: string[]; outgoing: string[] }
 const EMPTY: Friends = { friends: [], incoming: [], outgoing: [] }
 const EVT = 'gn-friends'
+let last: { token: string; f: Friends } | null = null
 
 /** Friends + requests of the logged-in user. Refreshes every 30 s so new requests show up. */
 export function useFriends() {
   const session = useSession()
-  const [f, setF] = useState<Friends>(EMPTY)
+  const [f, setF] = useState<Friends>(() => (session && last?.token === session.token ? last.f : EMPTY))
   const load = useCallback(async () => {
     if (!session) { setF(EMPTY); return }
     const r = await fetch('/api/friends', { headers: authHeaders() }).catch(() => null)
-    if (r?.ok) setF(await r.json())
+    if (r?.ok) { const j = await r.json(); last = { token: session.token, f: j }; setF(j) }
   }, [session?.token]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     void load()
