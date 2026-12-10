@@ -7,13 +7,13 @@ import { navigate } from '../router'
 import { price } from '../format'
 import { groupBySection } from '../sections'
 
-type Props = { data: Wishlist; gifts: Gifts; catId?: string; productId?: string; onGifted: (id: string) => void }
+type Props = { data: Wishlist; gifts: Gifts; catId?: string; productId?: string; onGifted: (id: string) => void; base?: string }
 
 const DOT: Record<string, string> = { rosa: '#fdf0c2', amarillo: '#f9e19a', verde: '#f2cf6b', azul: '#e3b23c' }
 
-type CardsProps = { cat: Category; gifts: Gifts; from: string }
+type CardsProps = { cat: Category; gifts: Gifts; from: string; base: string }
 
-function Cards({ cat, gifts, from }: CardsProps) {
+function Cards({ cat, gifts, from, base }: CardsProps) {
   if (cat.products.length === 0) return <p className="mac-empty">Todavía no hay nada aquí ★</p>
   return (
     <>
@@ -25,7 +25,7 @@ function Cards({ cat, gifts, from }: CardsProps) {
         const gifted = !!gifts[p.id]
         return (
           <li key={p.id}>
-            <Link to={`/c/${cat.id}/${p.id}?from=${encodeURIComponent(from)}`} className={`mac-card${gifted ? ' gifted' : ''}`}>
+            <Link to={`${base}/c/${cat.id}/${p.id}?from=${encodeURIComponent(from)}`} className={`mac-card${gifted ? ' gifted' : ''}`}>
               <span className="mac-img"><Photo src={p.image} alt={p.imageAlt || p.name} />{gifted && <span className="mac-badge">🎁 Regalado</span>}</span>
               <span className="mac-card-t">
                 <span className="mac-name">{p.name}</span>
@@ -42,14 +42,14 @@ function Cards({ cat, gifts, from }: CardsProps) {
   )
 }
 
-export default function DesktopView({ data, gifts, catId, productId, onGifted }: Props) {
+export default function DesktopView({ data, gifts, catId, productId, onGifted, base = '' }: Props) {
   const dialog = useRef<HTMLDialogElement>(null)
   const active = data.categories.find((c) => c.id === catId)
   const prodCat = productId ? active : undefined
   const product = prodCat?.products.find((p) => p.id === productId)
   const from = new URLSearchParams(window.location.search).get('from')
-  const listPath = from && from.startsWith('/') ? from : '/'
-  const showOnly = productId ? (listPath.startsWith('/c/') ? active : undefined) : active
+  const listPath = from && from.startsWith('/') ? from : (base || '/')
+  const showOnly = productId ? (listPath.includes('/c/') ? active : undefined) : active
 
   useEffect(() => {
     document.title = product ? `${product.name} · ${data.title}` : active ? `${active.name} · ${data.title}` : data.title
@@ -62,7 +62,7 @@ export default function DesktopView({ data, gifts, catId, productId, onGifted }:
     if (!product && d.open) d.close()
   }, [product])
 
-  const here = showOnly ? `/c/${showOnly.id}` : '/'
+  const here = showOnly ? `${base}/c/${showOnly.id}` : (base || '/')
 
   return (
     <div className="mac-bg">
@@ -70,9 +70,9 @@ export default function DesktopView({ data, gifts, catId, productId, onGifted }:
       <div className="mac-win">
         <header className="mac-bar">
           <nav aria-label="Secciones" className="mac-seg">
-            <Link to="/" className={!showOnly ? 'on' : ''} current={!showOnly}>Todo</Link>
+            <Link to={base || '/'} className={!showOnly ? 'on' : ''} current={!showOnly}>Todo</Link>
             {data.categories.map((c) => (
-              <Link key={c.id} to={`/c/${c.id}`} className={showOnly?.id === c.id ? 'on' : ''} current={showOnly?.id === c.id}>
+              <Link key={c.id} to={`${base}/c/${c.id}`} className={showOnly?.id === c.id ? 'on' : ''} current={showOnly?.id === c.id}>
                 <i style={{ background: DOT[c.color] }} aria-hidden="true" />{c.name}
               </Link>
             ))}
@@ -93,7 +93,7 @@ export default function DesktopView({ data, gifts, catId, productId, onGifted }:
           )}
           {showOnly ? (
             <section className="mac-col" aria-label={showOnly.name}>
-              <Cards cat={showOnly} gifts={gifts} from={here} />
+              <Cards cat={showOnly} gifts={gifts} from={here} base={base} />
             </section>
           ) : (
             <div className="toggles">
@@ -107,7 +107,7 @@ export default function DesktopView({ data, gifts, catId, productId, onGifted }:
                   </summary>
                   <div className="tg-body">
                     {c.description && <p className="tg-desc">{c.description}</p>}
-                    <Cards cat={c} gifts={gifts} from={here} />
+                    <Cards cat={c} gifts={gifts} from={here} base={base} />
                   </div>
                 </details>
               ))}

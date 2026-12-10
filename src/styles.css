@@ -458,7 +458,7 @@ textarea.line { resize: none; overflow: hidden; min-height: 44px; }
 /* Admin A: sidebar + peek */
 .dnd-name { flex: 1; min-width: 0; text-align: left; background: none; border: 0; font: inherit; color: inherit; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 4px 0; }
 .dnd-name:hover { text-decoration: underline; text-decoration-color: #ccc; }
-.peek { position: fixed; top: 0; right: 0; bottom: 0; width: min(420px, 100vw); background: #fff; z-index: 40; box-shadow: -10px 0 30px #0002; padding: 18px 22px 40px; overflow-y: auto; display: grid; gap: 4px; align-content: start; }
+.peek { position: fixed; top: 0; right: 0; bottom: 0; width: min(720px, 100vw); background: #fff; z-index: 40; box-shadow: -10px 0 30px #0002; padding: 18px 40px 40px; overflow-y: auto; display: grid; gap: 4px; align-content: start; }
 .peek-x { justify-self: end; width: 34px; height: 34px; border: 0; background: none; border-radius: 4px; color: #9b9a97; cursor: pointer; font-size: 15px; }
 .peek-x:hover { background: #f1f1ef; }
 .peek-img { display: grid; place-items: center; height: 170px; border-radius: 6px; background: #f7f7f5; overflow: hidden; cursor: pointer; color: #9b9a97; margin-bottom: 8px; }
@@ -589,3 +589,64 @@ textarea.line { resize: none; overflow: hidden; min-height: 44px; }
 .av-hair-sh { fill: color-mix(in srgb, var(--hair-base) 50%, #000); }
 .av-mouth { fill: #7a2c2c; } .av-tongue { fill: #f2788a; }
 .av-overall { fill: color-mix(in srgb, var(--outfit-color) 72%, #000); }
+.peek .peek-img { height: 240px; } .peek .prop > span { width: 130px; }
+.dnd-sec.empty { min-height: 10px; padding: 0 !important; background: none !important; border: 0 !important; }
+.dnd-sec:not(.empty) { display: flex; align-items: center; justify-content: space-between; }
+.sec-x { border: 0; background: none; color: #9b9a97; width: 26px; height: 26px; border-radius: 4px; cursor: pointer; font-size: 12px; opacity: .5; }
+.dnd-sec:hover .sec-x, .sec-x:focus-visible { opacity: 1; }
+.sec-x:hover { background: #00000010; color: #1f1f1f; }
+.star-tg { border: 0; background: none; font-size: 22px; line-height: 1; color: #c9c8c4; cursor: pointer; padding: 4px; border-radius: 4px; }
+.star-tg.on { color: #e3b23c; }
+.star-tg:hover { background: #f7f7f5; }
+
+/* ===== Social: sidebar + auth ===== */
+.social-layout { min-height: 100dvh; background: #fff; }
+.social { background: #f7f7f5; border-bottom: 1px solid #e9e9e7; padding: 12px 16px; display: grid; gap: 10px; color: #1f1f1f; }
+.social-profile { display: flex; align-items: center; gap: 10px; }
+.social-av { width: 44px; height: 44px; border-radius: 50%; overflow: hidden; background: #f9e7a6; display: grid; place-items: center; font-weight: 700; flex: none; }
+.social-av svg { width: 100%; height: 100%; display: block; }
+.social-who { display: grid; min-width: 0; flex: 1; }
+.social-who strong { font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.social-who span { font-size: 13px; color: #787774; }
+.social-share { border: 0; border-radius: 6px; background: #1f1f1f; color: #fff; font: 500 13px inherit; font-family: inherit; padding: 8px 12px; min-height: 36px; cursor: pointer; flex: none; }
+.social-nav { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.social-nav a, .social-nav button { color: #37352f; text-decoration: none; font: 500 14px inherit; font-family: inherit; padding: 7px 10px; border-radius: 4px; background: none; border: 0; cursor: pointer; min-height: 36px; display: inline-flex; align-items: center; }
+.social-nav a:hover, .social-nav button:hover { background: #ebebea; }
+.social-nav a[aria-current="page"] { background: #ebebea; font-weight: 600; }
+.social-h { width: 100%; margin: 0; font-size: 11px; color: #9b9a97; text-transform: uppercase; letter-spacing: .4px; }
+.social-txt { display: none; margin: 0; font-size: 13px; color: #787774; }
+.social-nav .social-cta { background: #f9e7a6; color: #1f1f1f; font-weight: 600; }
+.social-nav .social-cta:hover { background: #f5d97a; }
+@media (min-width: 900px) {
+  .social { position: fixed; top: 0; left: 0; bottom: 0; width: 250px; border-bottom: 0; border-right: 1px solid #e9e9e7; padding: 22px 12px; align-content: start; gap: 22px; z-index: 6; }
+  .social-profile { flex-direction: column; align-items: flex-start; padding: 0 8px; }
+  .social-av { width: 72px; height: 72px; font-size: 26px; }
+  .social-who strong { font-size: 17px; white-space: normal; }
+  .social-share { width: 100%; }
+  .social-nav { flex-direction: column; align-items: stretch; }
+  .social-nav a, .social-nav button { width: 100%; }
+  .social-h { padding: 0 10px 4px; }
+  .social-txt { display: block; padding: 0 10px 6px; }
+  .social-main { margin-left: 250px; }
+}
+.auth-bg { min-height: 100dvh; display: grid; place-items: center; padding: 24px 16px; background: #fff; font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif; color: #1f1f1f; }
+.auth-bg::before { content: ''; position: fixed; inset: 0 0 auto; height: 140px; background: linear-gradient(120deg,#1f1f1f,#3a3a3a 60%,#f7e3a1); z-index: 0; }
+.auth { position: relative; z-index: 1; width: 100%; max-width: 380px; background: #fff; border-radius: 10px; padding: 26px 24px; box-shadow: rgba(15,15,15,.05) 0 0 0 1px, rgba(15,15,15,.1) 0 8px 24px; }
+.auth-logo { font-size: 40px; margin: 0; line-height: 1; }
+.auth h1 { font-size: 24px; margin: 10px 0 16px; }
+.auth form { display: grid; gap: 6px; }
+.auth label { font-size: 13px; color: #787774; font-weight: 500; margin-top: 6px; }
+.auth-field { display: flex; align-items: center; background: #f7f7f5; border-radius: 6px; box-shadow: inset 0 0 0 1px #0000001a; padding-left: 12px; }
+.auth-field span { color: #9b9a97; }
+.auth-field input, .auth-input { flex: 1; border: 0; background: none; font: 16px inherit; font-family: inherit; padding: 11px 12px 11px 4px; min-height: 44px; outline: none; color: #1f1f1f; }
+.auth-input { background: #f7f7f5; border-radius: 6px; box-shadow: inset 0 0 0 1px #0000001a; padding-left: 12px; }
+.auth-field:focus-within, .auth-input:focus { box-shadow: inset 0 0 0 2px #1f1f1f; }
+.auth-hint { margin: 0; font-size: 13px; min-height: 18px; color: #787774; }
+.auth-hint.free { color: #2e9e5b; } .auth-hint.taken { color: #c4423a; }
+.auth-error { margin: 4px 0 0; color: #c4423a; font-size: 14px; }
+.auth-btn { margin-top: 12px; min-height: 46px; border: 0; border-radius: 6px; background: #1f1f1f; color: #fff; font: 600 15px inherit; font-family: inherit; cursor: pointer; }
+.auth-btn:disabled { opacity: .4; cursor: default; }
+.auth-alt { margin: 14px 0 0; font-size: 14px; color: #787774; text-align: center; }
+.auth-alt a { color: #1f1f1f; font-weight: 600; }
+.logout { border: 0; background: none; color: #787774; font: 500 14px inherit; font-family: inherit; cursor: pointer; padding: 6px 8px; border-radius: 4px; }
+.logout:hover { background: #f1f1ef; }

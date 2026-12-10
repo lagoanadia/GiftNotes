@@ -7,6 +7,8 @@ import ItemsEditor from '../components/ItemsEditor'
 import Icon from '../components/Icon'
 import ProfileEditor from './ProfileEditor'
 import { fetchWishlist } from '../useWishlist'
+import { authHeaders, setSession, useSession } from '../auth'
+import { navigate } from '../router'
 import { price } from '../format'
 import { placeBySection, sectionKey } from '../sections'
 
@@ -34,7 +36,6 @@ function move<T>(arr: T[], i: number, d: number) {
 }
 
 export default function AdminPage({ onSaved }: Props) {
-  const [pw, setPw] = useState(() => sessionStorage.getItem('wl-pw') ?? '')
   const [authed, setAuthed] = useState(false)
   const [draft, setDraft] = useState<Wishlist | null>(null)
   const [gifts, setGifts] = useState<Gifts>({})
@@ -45,7 +46,7 @@ export default function AdminPage({ onSaved }: Props) {
   const [busy, setBusy] = useState(false)
   const [drag, setDrag] = useState<{ ci: number; pid: string } | null>(null)
   const [peek, setPeek] = useState<{ ci: number; pid: string } | null>(null)
-  const [over, setOver] = useState<{ ci: number; pi: number } | null>(null)
+  const [over, setOver] = useState<{ ci: number; pi: number; sec?: string } | null>(null)
   const [view, setView] = useState<'edit' | 'all' | 'profile'>('edit')
   const [tdrag, setTdrag] = useState<number | null>(null)
   const [tover, setTover] = useState<number | null>(null)
@@ -66,32 +67,17 @@ export default function AdminPage({ onSaved }: Props) {
     window.addEventListener('beforeunload', h)
     return () => window.removeEventListener('beforeunload', h)
   }, [dirty])
-  useEffect(() => { if (pw) void login(pw, true) }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  const session = useSession()
+  useEffect(() => {
+    if (!session) { navigate('/entrar?next=/admin'); return }
+    void (async () => {
+      const r = await fetchWishlist(session.username)
+      if (r.notFound) { setSession(null); return }
+      setDraft(r.data); setGifts(r.gifts); setAuthed(true); setStatus('')
+    })()
+  }, [session?.username]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  async function login(p: string, silent = false) {
-    const r = await fetch('/api/login', { method: 'POST', headers: { 'x-admin-password': p } }).catch(() => null)
-    if (!r?.ok) { if (!silent) setStatus('Contraseña incorrecta'); sessionStorage.removeItem('wl-pw'); return }
-    sessionStorage.setItem('wl-pw', p)
-    const { data, gifts } = await fetchWishlist(p)
-    setDraft(data); setGifts(gifts); setAuthed(true); setStatus('')
-  }
-
-  if (!authed || !draft) {
-    return (
-      <div className="desk admin-desk">
-        <main className="book login" id="contenido">
-          <form onSubmit={(e) => { e.preventDefault(); void login(pw) }}>
-            <p className="eyebrow">Solo para ti</p>
-            <h1 className="title">Editar wishlist</h1>
-            <label className="lb" htmlFor="pw">Contraseña</label>
-            <input id="pw" className="input" type="password" autoComplete="current-password" value={pw} onChange={(e) => setPw(e.target.value)} />
-            <button className="btn dark" type="submit">Entrar</button>
-            <p className="error" role="alert">{status}</p>
-          </form>
-        </main>
-      </div>
-    )
-  }
+  if (!authed || !draft || !session) return <div className="loading" role="status">Abriendo tu panel…</div>
 
   const d = draft
   const update = (next: Wishlist) => { setDraft(next); setDirty(true); setStatus('') }
@@ -104,7 +90,7 @@ export default function AdminPage({ onSaved }: Props) {
   async function upload(pi: number, file: File) {
     setStatus('Subiendo foto…')
     try {
-      const r = await fetch('/api/upload', { method: 'POST', headers: { 'x-admin-password': pw, 'Content-Type': 'image/jpeg' }, body: await shrink(file) })
+      const r = await fetch('/api/upload', { method: 'POST', headers: { ...authHeaders(), 'Content-Type': 'image/jpeg' }, body: await shrink(file) })
       if (!r.ok) throw new Error()
       setProd(pi, { image: (await r.json()).url })
       setStatus('Foto lista. No olvides guardar.')
@@ -113,7 +99,7 @@ export default function AdminPage({ onSaved }: Props) {
 
   async function removeGift(productId: string) {
     if (!confirm('¿Quitar la marca de regalado? Volverá a aparecer como libre.')) return
-    const r = await fetch(`/api/gift?productId=${encodeURIComponent(productId)}`, { method: 'DELETE', headers: { 'x-admin-password': pw } })
+    const r = await fetch(`/api/gift?productId=${encodeURIComponent(productId)}`, { method: 'DELETE', headers: authHeaders() })
     if (r.ok) { const g = { ...gifts }; delete g[productId]; setGifts(g); setStatus('Marca quitada.') }
   }
 
@@ -122,7 +108,7 @@ export default function AdminPage({ onSaved }: Props) {
     const bad = d.categories.find((c) => !c.name.trim())
     if (bad) return setStatus('Hay una pestaña sin nombre.')
     setBusy(true); setStatus('Guardando…')
-    const r = await fetch('/api/wishlist', { method: 'PUT', headers: { 'x-admin-password': pw, 'Content-Type': 'application/json' }, body: JSON.stringify(d) }).catch(() => null)
+    const r = await fetch('/api/wishlist', { method: 'PUT', headers: { ...authHeaders(), 'Content-Type': 'application/json' }, body: JSON.stringify(d) }).catch(() => null)
     setBusy(false)
     if (r?.ok) { setDirty(false); setStatus('¡Guardado! ✓'); onSaved() } else setStatus('Error al guardar. Prueba otra vez.')
   }
@@ -136,27 +122,31 @@ export default function AdminPage({ onSaved }: Props) {
     if (el.dataset.pi !== undefined && el.classList.contains('dnd-row')) {
       const r = el.getBoundingClientRect(); if (e.clientY > r.top + r.height / 2) pi += 1
     }
-    if (!over || over.ci !== ci || over.pi !== pi) setOver({ ci, pi })
+    const sec = el.dataset.sec ?? ''
+    if (!over || over.ci !== ci || over.pi !== pi || over.sec !== sec) setOver({ ci, pi, sec })
   }
   function dragEnd() {
-    if (drag && over) moveTo(drag.ci, drag.pid, over.ci, over.pi)
+    if (drag && over) moveTo(drag.ci, drag.pid, over.ci, over.pi, over.sec)
     setDrag(null); setOver(null)
   }
-  function moveTo(fromCi: number, pid: string, toCi: number, toIndex: number) {
+  function moveTo(fromCi: number, pid: string, toCi: number, toIndex: number, sec?: string) {
     const from = d.categories[fromCi].products
     const oldIndex = from.findIndex((x) => x.id === pid)
     const p = from[oldIndex]
     if (!p) return
     let idx = Math.min(toIndex, d.categories[toCi].products.length)
     if (fromCi === toCi && oldIndex < idx) idx -= 1
-    if (fromCi === toCi && oldIndex === idx) return
+    if (fromCi === toCi && oldIndex === idx && (sec === undefined || (p.section ?? '') === sec)) return
     const cats = d.categories.map((c) => ({ ...c, products: [...c.products] }))
     cats[fromCi].products.splice(oldIndex, 1)
     const list = cats[toCi].products
     list.splice(idx, 0, p)
-    const prev = list[idx - 1], next = list[idx + 1]
-    if (prev && next && sectionKey(prev) === sectionKey(next)) list[idx] = { ...p, section: prev.section }
-    else if (sectionKey(p) && sectionKey(prev) !== sectionKey(p) && sectionKey(next) !== sectionKey(p)) list[idx] = { ...p, section: undefined }
+    if (sec !== undefined) list[idx] = { ...p, section: sec.trim() ? sec : undefined }
+    else {
+      const prev = list[idx - 1], next = list[idx + 1]
+      if (prev && next && sectionKey(prev) === sectionKey(next)) list[idx] = { ...p, section: prev.section }
+      else if (sectionKey(p) && sectionKey(prev) !== sectionKey(p) && sectionKey(next) !== sectionKey(p)) list[idx] = { ...p, section: undefined }
+    }
     update({ ...d, categories: cats })
   }
 
@@ -217,7 +207,8 @@ export default function AdminPage({ onSaved }: Props) {
                 : <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2e9e5b" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>}
             </button>
             <span className="save-txt sr-only" role="status">{status || (dirty ? 'Sin guardar' : 'Guardado')}</span>
-            <Link to="/" className="back small">Ver la web ›</Link>
+            <Link to={`/u/${session.username}`} className="back small">Ver mi wishlist ›</Link>
+            <button type="button" className="logout" onClick={() => { setSession(null); navigate('/') }}>Salir</button>
           </span>
         </header>
 
@@ -241,9 +232,13 @@ export default function AdminPage({ onSaved }: Props) {
                     {c.products.map((p, pi) => (
                       <Fragment key={p.id}>
                       {sectionKey(p) !== (pi > 0 ? sectionKey(c.products[pi - 1]) : '') && (
-                        <li className="dnd-sec" data-ci={ci} data-pi={pi}>{sectionKey(p) || 'Sin sección'}</li>
+                        <li className={`dnd-sec${sectionKey(p) ? '' : ' empty'}`} data-ci={ci} data-pi={pi} data-sec={p.section ?? ''}>{sectionKey(p) && <>
+                          <span>{p.section}</span>
+                          <button type="button" className="sec-x" aria-label={`Borrar sección ${p.section}`} title="Borrar sección (los regalos quedan libres)"
+                            onClick={() => { const k = sectionKey(p); update({ ...d, categories: d.categories.map((cc, i) => i !== ci ? cc : { ...cc, products: cc.products.map((x) => sectionKey(x) === k ? { ...x, section: undefined } : x) }) }) }}>✕</button>
+                        </>}</li>
                       )}
-                      <li data-ci={ci} data-pi={pi}
+                      <li data-ci={ci} data-pi={pi} data-sec={p.section ?? ''}
                         className={`dnd-row${drag?.pid === p.id ? ' dragging' : ''}${over && over.ci === ci && over.pi === pi ? ' before' : ''}`}>
                         <button type="button" className="grip" aria-label={`Mover ${p.name || 'regalo'}`}
                           onPointerDown={(e) => { e.preventDefault(); (e.currentTarget as HTMLElement).releasePointerCapture?.(e.pointerId); setDrag({ ci, pid: p.id }) }}
@@ -295,8 +290,8 @@ export default function AdminPage({ onSaved }: Props) {
                   <div className="prop"><span>Sección</span><input list={`sec-${pc.id}`} placeholder="Opcional" value={p.section ?? ''} onChange={(e) => setSection(peek.ci, p.id, e.target.value)} /></div>
                   <datalist id={`sec-${pc.id}`}>{sectionsOf(peek.ci).map((s) => <option key={s} value={s} />)}</datalist>
                   <div className="prop"><span>Enlace</span><input type="url" placeholder="https://" value={p.url} onChange={(e) => set({ url: e.target.value })} /></div>
-                  <div className="prop"><span>Ilusión</span><input type="checkbox" checked={!!p.priority} onChange={(e) => set({ priority: e.target.checked })} /></div>
-                  <div className="prop"><span>Estado</span>{gifts[p.id] ? <button type="button" className="mini-btn" onClick={() => void removeGift(p.id)}><Icon name="gift" size={14} /> Regalado · quitar</button> : <em>Libre</em>}</div>
+                  <div className="prop"><span>Favorito</span><button type="button" className={`star-tg${p.priority ? ' on' : ''}`} aria-pressed={!!p.priority} aria-label="Me hace mucha ilusión" title="Me hace mucha ilusión" onClick={() => set({ priority: !p.priority })}>{p.priority ? '★' : '☆'}</button></div>
+                  <div className="prop"><span>Reservado</span>{gifts[p.id] ? <button type="button" className="mini-btn" onClick={() => void removeGift(p.id)}><Icon name="gift" size={14} /> Sí · quitar reserva</button> : <em>Nadie todavía</em>}</div>
                   <ItemsEditor idPrefix={`pi-${p.id}`} items={p.items ?? []} onChange={(items) => set({ items })} />
                   <AutoTextarea className="peek-text" value={p.reason} placeholder="¿Por qué lo quieres?" onChange={(e) => set({ reason: e.target.value })} />
                   <button type="button" className="mini-btn danger" onClick={() => { if (!confirm(`¿Borrar "${p.name}"?`)) return; update({ ...d, categories: d.categories.map((c, i) => i !== peek.ci ? c : { ...c, products: c.products.filter((x) => x.id !== p.id) }) }); setPeek(null) }}>Borrar regalo</button>

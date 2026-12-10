@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Product } from '../types'
+import { getViewing } from '../auth'
 import { price } from '../format'
 import Icon from './Icon'
 
@@ -27,7 +28,7 @@ export default function ProductDetail({ product, gifted, onGifted, headingLevel 
     setSending(true); setError('')
     const r = await fetch('/api/gift', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ productId: product.id, name, hidden }),
+      body: JSON.stringify({ user: getViewing(), productId: product.id, name, hidden }),
     }).catch(() => null)
     setSending(false)
     if (r?.ok || r?.status === 409) {
