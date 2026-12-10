@@ -678,3 +678,18 @@ textarea.line { resize: none; overflow: hidden; min-height: 44px; }
 .fr-add .auth-field, .fr-add input { min-width: 0; }
 .fr { box-sizing: border-box; width: 100%; }
 @media (max-width: 899px) { .social-nav .social-friend, .social-nav .social-h:nth-of-type(2) { display: none; } }
+/* styled prompt/confirm */
+.ask { border: 0; padding: 0; border-radius: 10px; width: min(400px, calc(100vw - 32px)); color: #1f1f1f; font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif; box-shadow: rgba(15,15,15,.05) 0 0 0 1px, rgba(15,15,15,.1) 0 5px 10px, rgba(15,15,15,.2) 0 15px 40px; }
+.ask::backdrop { background: rgba(15,15,15,.45); }
+.ask form { padding: 20px; display: grid; gap: 10px; }
+.ask h2 { margin: 0; font-size: 17px; }
+.ask p { margin: 0; color: #787774; font-size: 14px; }
+.ask-in { border: 0; border-radius: 6px; background: #f7f7f5; box-shadow: inset 0 0 0 1px #0000001a; padding: 11px 12px; font: 16px inherit; font-family: inherit; min-height: 44px; outline: none; }
+.ask-in:focus { box-shadow: inset 0 0 0 2px #1f1f1f; }
+.ask-btns { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
+.ask-btns button { border: 0; border-radius: 6px; padding: 0 16px; min-height: 40px; font: 600 14px inherit; font-family: inherit; cursor: pointer; }
+.ask-cancel { background: #f1f1ef; color: #1f1f1f; }
+.ask-ok { background: #1f1f1f; color: #fff; }
+.ask-ok.danger { background: #c4423a; }
+.ask-ok:disabled { opacity: .4; cursor: default; }
+.social-nav a svg, .social-nav button svg { margin-right: 10px; color: #787774; flex: none; } .social-nav a[aria-current="page"] svg { color: #1f1f1f; }

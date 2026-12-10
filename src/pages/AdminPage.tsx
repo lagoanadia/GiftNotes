@@ -1,6 +1,7 @@
 import { Fragment, useRef, useEffect, useState } from 'react'
 import type { Category, Gifts, Product, TabColor, Wishlist } from '../types'
 import Link from '../components/Link'
+import { askConfirm, askText } from '../components/Ask'
 import Photo from '../components/Photo'
 import AutoTextarea from '../components/AutoTextarea'
 import ItemsEditor from '../components/ItemsEditor'
@@ -98,7 +99,7 @@ export default function AdminPage({ onSaved }: Props) {
   }
 
   async function removeGift(productId: string) {
-    if (!confirm('¿Quitar la marca de regalado? Volverá a aparecer como libre.')) return
+    if (!(await askConfirm('¿Quitar la reserva?', { text: 'El regalo volverá a aparecer como libre.', ok: 'Quitar reserva' }))) return
     const r = await fetch(`/api/gift?productId=${encodeURIComponent(productId)}`, { method: 'DELETE', headers: authHeaders() })
     if (r.ok) { const g = { ...gifts }; delete g[productId]; setGifts(g); setStatus('Marca quitada.') }
   }
@@ -184,8 +185,20 @@ export default function AdminPage({ onSaved }: Props) {
       : i === to ? { ...c, products: [...c.products, p] } : c) })
   }
 
-  function addSection() {
-    const name = prompt('Nombre de la nueva pestaña')?.trim()
+  async function renameMe() {
+    if (dirty && !(await askConfirm('Tienes cambios sin guardar', { text: 'Guárdalos antes de cambiar el usuario.', ok: 'Seguir igualmente' }))) return
+    let msg = ''
+    for (;;) {
+      const to = (await askText(msg || 'Nuevo nombre de usuario', { value: session!.username, placeholder: 'usuario', ok: 'Cambiar' }))?.trim().toLowerCase().replace(/^@/, '')
+      if (!to || to === session!.username) return
+      const r = await fetch('/api/users', { method: 'POST', headers: { ...authHeaders(), 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'rename', to }) }).catch(() => null)
+      if (r?.ok) { setSession(await r.json()); setStatus(`Ahora eres @${to}`); return }
+      msg = r ? await r.text() : 'Sin conexión'
+    }
+  }
+
+  async function addSection() {
+    const name = (await askText('Nueva categoría', { placeholder: 'Ej: Libros', ok: 'Crear' }))?.trim()
     if (!name) return
     let id = slug(name) || uid()
     while (d.categories.some((c) => c.id === id)) id = `${id}-${uid().slice(0, 3)}`
@@ -208,6 +221,7 @@ export default function AdminPage({ onSaved }: Props) {
             </button>
             <span className="save-txt sr-only" role="status">{status || (dirty ? 'Sin guardar' : 'Guardado')}</span>
             <Link to={`/u/${session.username}`} className="back small">Ver mi wishlist ›</Link>
+            <button type="button" className="logout" title="Cambiar nombre de usuario" onClick={() => void renameMe()}>@{session.username} ✎</button>
             <button type="button" className="logout" onClick={() => { setSession(null); navigate('/') }}>Salir</button>
           </span>
         </header>
@@ -294,7 +308,7 @@ export default function AdminPage({ onSaved }: Props) {
                   <div className="prop"><span>Reservado</span>{gifts[p.id] ? <button type="button" className="mini-btn" onClick={() => void removeGift(p.id)}><Icon name="gift" size={14} /> Sí · quitar reserva</button> : <em>Nadie todavía</em>}</div>
                   <ItemsEditor idPrefix={`pi-${p.id}`} items={p.items ?? []} onChange={(items) => set({ items })} />
                   <AutoTextarea className="peek-text" value={p.reason} placeholder="¿Por qué lo quieres?" onChange={(e) => set({ reason: e.target.value })} />
-                  <button type="button" className="mini-btn danger" onClick={() => { if (!confirm(`¿Borrar "${p.name}"?`)) return; update({ ...d, categories: d.categories.map((c, i) => i !== peek.ci ? c : { ...c, products: c.products.filter((x) => x.id !== p.id) }) }); setPeek(null) }}>Borrar regalo</button>
+                  <button type="button" className="mini-btn danger" onClick={async () => { if (!(await askConfirm(`¿Borrar "${p.name || 'este regalo'}"?`, { ok: 'Borrar' }))) return; update({ ...d, categories: d.categories.map((c, i) => i !== peek.ci ? c : { ...c, products: c.products.filter((x) => x.id !== p.id) }) }); setPeek(null) }}>Borrar regalo</button>
                 </aside>
               )
             })()}
@@ -342,8 +356,8 @@ export default function AdminPage({ onSaved }: Props) {
               <label className="lb" htmlFor="f-name">Nombre</label>
               <div className="name-row">
                 <input id="f-name" className="line serif" value={cat.name} onChange={(e) => setCat({ name: e.target.value })} />
-                <button type="button" className="trash" aria-label={`Borrar la pestaña ${cat.name}`} title="Borrar pestaña" onClick={() => {
-                  if (!confirm(`¿Borrar la pestaña "${cat.name}" y todo lo que tiene?`)) return
+                <button type="button" className="trash" aria-label={`Borrar la pestaña ${cat.name}`} title="Borrar pestaña" onClick={async () => {
+                  if (!(await askConfirm(`¿Borrar "${cat.name}"?`, { text: 'Se borrarán también todos sus regalos.', ok: 'Borrar' }))) return
                   update({ ...d, categories: d.categories.filter((_, i) => i !== sel) }); setSel(Math.max(0, sel - 1))
                 }}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg></button>
               </div>
@@ -397,7 +411,7 @@ export default function AdminPage({ onSaved }: Props) {
                           <div className="row-actions">
                             <button className="mini-btn" aria-label="Subir" disabled={pi === 0} onClick={() => setCat({ products: move(cat.products, pi, -1) })}><Icon name="up" size={16} /></button>
                             <button className="mini-btn" aria-label="Bajar" disabled={pi === cat.products.length - 1} onClick={() => setCat({ products: move(cat.products, pi, 1) })}><Icon name="down" size={16} /></button>
-                            <button className="mini-btn danger" onClick={() => { if (confirm(`¿Borrar "${p.name || 'este regalo'}"?`)) { setCat({ products: cat.products.filter((_, i) => i !== pi) }); setOpenProd(null) } }}>Borrar</button>
+                            <button className="mini-btn danger" onClick={async () => { if (await askConfirm(`¿Borrar "${p.name || 'este regalo'}"?`, { ok: 'Borrar' })) { setCat({ products: cat.products.filter((_, i) => i !== pi) }); setOpenProd(null) } }}>Borrar</button>
                           </div>
                         </div>
                       )}

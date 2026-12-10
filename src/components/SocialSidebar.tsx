@@ -5,6 +5,7 @@ import { setSession, useSession } from '../auth'
 import { navigate } from '../router'
 import Avatar from './Avatar'
 import Link from './Link'
+import Icon from './Icon'
 import { useFriends } from '../useFriends'
 
 type Props = { data: Wishlist; owner: string; base: string }
@@ -39,10 +40,10 @@ export default function SocialSidebar({ data, owner, base }: Props) {
         {session ? (
           <>
             <p className="social-h">Tu cuenta · @{session.username}</p>
-            <Link to={`/u/${session.username}`} current={mine}>⭐ Mi wishlist</Link>
-            <Link to="/admin">✏️ Mi panel</Link>
-            <Link to="/amigos">👥 Amigos{incoming.length > 0 && <span className="fr-badge" aria-label={`${incoming.length} solicitudes nuevas`}>{incoming.length}</span>}</Link>
-            <button type="button" onClick={() => { setSession(null); navigate(base || '/') }}>↩ Salir</button>
+            <Link to={`/u/${session.username}`} current={mine}><Icon name="star" /> Mi wishlist</Link>
+            <Link to="/admin"><Icon name="pencil" /> Mi panel</Link>
+            <Link to="/amigos"><Icon name="users" /> Amigos{incoming.length > 0 && <span className="fr-badge" aria-label={`${incoming.length} solicitudes nuevas`}>{incoming.length}</span>}</Link>
+            <button type="button" onClick={() => { setSession(null); navigate(base || '/') }}><Icon name="logout" /> Salir</button>
             {friends.length > 0 && <>
               <p className="social-h">Amigos</p>
               {friends.slice(0, 12).map((n) => (

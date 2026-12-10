@@ -1,23 +1,32 @@
-import { list, put } from '@vercel/blob'
+import { del, list, put } from '@vercel/blob'
 import { createHmac, randomBytes, scryptSync, timingSafeEqual } from 'node:crypto'
 
 /** The original wishlist (served at "/") belongs to this user; its password is ADMIN_PASSWORD. */
-export const OWNER = (process.env.OWNER_USER || 'nadia').toLowerCase()
+const DEFAULT_OWNER = (process.env.OWNER_USER || 'nadia').toLowerCase()
+/** The owner's current username (can be renamed; stored in config/owner-*.json, newest wins). */
+export async function getOwner() {
+  const { blobs } = await list({ prefix: 'config/owner-' })
+  if (!blobs.length) return DEFAULT_OWNER
+  blobs.sort((a, b) => +new Date(b.uploadedAt) - +new Date(a.uploadedAt))
+  const j = await (await fetch(blobs[0].url, { cache: 'no-store' })).json().catch(() => null) as { username?: string } | null
+  return j?.username || DEFAULT_OWNER
+}
 export const USER_RE = /^[a-z0-9_.-]{3,20}$/
 const SECRET = process.env.SESSION_SECRET || process.env.BLOB_READ_WRITE_TOKEN || 'dev'
 
 export const cleanUser = (u: unknown) => String(u ?? '').trim().toLowerCase()
 
 /** Blob prefixes: the owner keeps the original paths so nothing has to be migrated. */
-export const dataPrefix = (u: string) => (u === OWNER ? 'data/wishlist-' : `users/${u}/data/wishlist-`)
-export const giftPrefix = (u: string) => (u === OWNER ? 'gifts/' : `users/${u}/gifts/`)
+export const dataPrefix = (u: string, owner: string) => (u === owner ? 'data/wishlist-' : `users/${u}/data/wishlist-`)
+export const giftPrefix = (u: string, owner: string) => (u === owner ? 'gifts/' : `users/${u}/gifts/`)
 // accounts/<user>/a-<random>.json: the random suffix keeps the URL (and the hash inside) unguessable.
 const accountPrefix = (u: string) => `accounts/${u}/`
 
-export async function accountExists(u: string) {
-  if (u === OWNER) return true
-  const { blobs } = await list({ prefix: accountPrefix(u) })
-  return blobs.length > 0
+export async function accountExists(u: string, owner?: string, countRetired = true) {
+  if (u === (owner ?? await getOwner())) return true
+  // Old names of renamed users stay taken, so nobody can pick them up with an old session.
+  const [a, r] = await Promise.all([list({ prefix: accountPrefix(u) }), list({ prefix: `retired/${u}/` })])
+  return a.blobs.length > 0 || (countRetired && r.blobs.length > 0)
 }
 
 export async function createAccount(u: string, password: string) {
@@ -29,7 +38,7 @@ export async function createAccount(u: string, password: string) {
 }
 
 export async function checkPassword(u: string, password: string) {
-  if (u === OWNER) return !!process.env.ADMIN_PASSWORD && password === process.env.ADMIN_PASSWORD
+  if (u === await getOwner()) return !!process.env.ADMIN_PASSWORD && password === process.env.ADMIN_PASSWORD
   const { blobs } = await list({ prefix: accountPrefix(u) })
   blobs.sort((a, b) => +new Date(a.uploadedAt) - +new Date(b.uploadedAt)) // first account wins
   if (!blobs[0]) return false
@@ -45,9 +54,9 @@ export function makeToken(u: string) {
 }
 
 /** Returns the logged-in username, or null. Also accepts the old x-admin-password header for the owner. */
-export function authUser(r: Request): string | null {
+export async function authUser(r: Request): Promise<string | null> {
   const legacy = r.headers.get('x-admin-password')
-  if (legacy && process.env.ADMIN_PASSWORD && legacy === process.env.ADMIN_PASSWORD) return OWNER
+  if (legacy && process.env.ADMIN_PASSWORD && legacy === process.env.ADMIN_PASSWORD) return getOwner()
   const tok = (r.headers.get('authorization') ?? '').replace(/^Bearer\s+/i, '')
   const [body, sig] = tok.split('.')
   if (!body || !sig) return null
@@ -58,4 +67,36 @@ export function authUser(r: Request): string | null {
     if (Date.now() - t > 1000 * 60 * 60 * 24 * 60) return null // 60 days
     return u
   } catch { return null }
+}
+
+/** Copies every blob under `from` to the same relative path under `to`, then deletes the originals. */
+export async function movePrefix(from: string, to: string) {
+  const { blobs } = await list({ prefix: from })
+  for (const b of blobs) {
+    const rel = b.pathname.slice(from.length).replace(/-[A-Za-z0-9]{20,}(\.[a-z]+)$/, '$1') // drop old random suffix
+    const res = await fetch(b.url, { cache: 'no-store' })
+    await put(`${to}${rel}`, await res.arrayBuffer(), { access: 'public', addRandomSuffix: true, contentType: res.headers.get('content-type') ?? 'application/json' })
+  }
+  if (blobs.length) await del(blobs.map((b) => b.url))
+}
+
+/** Renames a user everywhere: account, wishlist, reservations and friends. */
+export async function renameUser(oldU: string, newU: string) {
+  const owner = await getOwner()
+  await put(`retired/${oldU}/r.json`, JSON.stringify({ now: newU }), { access: 'public', addRandomSuffix: true, contentType: 'application/json' })
+  if (oldU === owner) {
+    await put('config/owner-.json', JSON.stringify({ username: newU }), { access: 'public', addRandomSuffix: true, contentType: 'application/json' })
+  } else {
+    await movePrefix(`accounts/${oldU}/`, `accounts/${newU}/`)
+    await movePrefix(`users/${oldU}/`, `users/${newU}/`)
+  }
+  // Friends and requests are stored both ways: move my folders, and rename me inside the other person's folders.
+  for (const kind of ['friends', 'req', 'out']) {
+    const mine = `social/${kind}/${oldU}/`
+    const { blobs } = await list({ prefix: mine })
+    const others = [...new Set(blobs.map((b) => b.pathname.slice(mine.length).split('/')[0]))]
+    await movePrefix(mine, `social/${kind}/${newU}/`)
+    const mirror = kind === 'friends' ? 'friends' : kind === 'req' ? 'out' : 'req'
+    for (const o of others) await movePrefix(`social/${mirror}/${o}/${oldU}/`, `social/${mirror}/${o}/${newU}/`)
+  }
 }

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useSession } from '../auth'
 import Link from '../components/Link'
+import { askConfirm } from '../components/Ask'
 import { navigate } from '../router'
 import { useFriends } from '../useFriends'
 
@@ -44,7 +45,7 @@ export default function FriendsPage() {
     <div className="fr-bg">
       <main className="fr" id="contenido">
         <Link to={`/u/${session.username}`} className="fr-back">‹ Mi wishlist</Link>
-        <h1>👥 Amigos</h1>
+        <h1>Amigos</h1>
 
         <form className="fr-add" onSubmit={add}>
           <label htmlFor="fr-user" className="sr-only">Usuario de tu amigo/a</label>
@@ -78,7 +79,7 @@ export default function FriendsPage() {
                 <Person key={n} name={n}>
                   <span className="fr-go" aria-hidden="true">Ver lista ›</span>
                   <button className="fr-no" title="Quitar amigo" aria-label={`Quitar a @${n}`}
-                    onClick={() => { if (confirm(`¿Quitar a @${n} de tus amigos?`)) void act('remove', n) }}>✕</button>
+                    onClick={async () => { if (await askConfirm(`¿Quitar a @${n} de tus amigos?`, { ok: 'Quitar' })) void act('remove', n) }}>✕</button>
                 </Person>
               ))}
             </ul>

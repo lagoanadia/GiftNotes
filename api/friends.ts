@@ -26,7 +26,7 @@ async function befriend(a: string, b: string) {
 }
 
 export async function GET(request: Request) {
-  const me = authUser(request)
+  const me = await authUser(request)
   if (!me) return new Response('Inicia sesión', { status: 401 })
   const [friends, incoming, outgoing] = await Promise.all([names(FR(me)), names(REQ(me)), names(OUT(me))])
   return Response.json({ friends, incoming, outgoing }, { headers: { 'Cache-Control': 'no-store' } })
@@ -34,7 +34,7 @@ export async function GET(request: Request) {
 
 /** { action: 'request' | 'accept' | 'decline' | 'cancel' | 'remove', user } */
 export async function POST(request: Request) {
-  const me = authUser(request)
+  const me = await authUser(request)
   if (!me) return new Response('Inicia sesión', { status: 401 })
   const body = await request.json().catch(() => null)
   const other = cleanUser(body?.user)
