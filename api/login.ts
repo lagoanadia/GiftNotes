@@ -1,4 +1,4 @@
-import { authUser, checkPassword, cleanUser, makeToken } from './_lib'
+import { authUser, checkPassword, cleanUser, makeToken } from './_lib.js'
 
 export async function POST(request: Request) {
   const body = await request.json().catch(() => null)

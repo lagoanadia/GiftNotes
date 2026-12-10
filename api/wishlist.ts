@@ -1,5 +1,5 @@
 import { del, list, put } from '@vercel/blob'
-import { OWNER, accountExists, authUser, cleanUser, dataPrefix, giftPrefix } from './_lib'
+import { OWNER, accountExists, authUser, cleanUser, dataPrefix, giftPrefix } from './_lib.js'
 
 // Every save writes a NEW file (random suffix), so the CDN can never serve a stale copy.
 type GiftRecord = { by: string; hidden: boolean }

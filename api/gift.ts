@@ -1,5 +1,5 @@
 import { del, list, put } from '@vercel/blob'
-import { OWNER, accountExists, authUser, cleanUser, giftPrefix } from './_lib'
+import { OWNER, accountExists, authUser, cleanUser, giftPrefix } from './_lib.js'
 
 // One file per gift: <giftPrefix>/<productId>/<random>.json. Never overwritten, so no stale reads.
 const prefixFor = (u: string, id: string) => `${giftPrefix(u)}${encodeURIComponent(id)}/`

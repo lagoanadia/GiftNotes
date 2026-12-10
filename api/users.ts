@@ -1,5 +1,5 @@
 import { put } from '@vercel/blob'
-import { USER_RE, accountExists, cleanUser, createAccount, dataPrefix, makeToken } from './_lib'
+import { USER_RE, accountExists, cleanUser, createAccount, dataPrefix, makeToken } from './_lib.js'
 
 /** GET ?check=name -> { exists, valid } */
 export async function GET(request: Request) {

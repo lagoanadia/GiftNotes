@@ -1,5 +1,5 @@
 import { put } from '@vercel/blob'
-import { authUser } from './_lib'
+import { authUser } from './_lib.js'
 
 export async function POST(request: Request) {
   const u = authUser(request)
