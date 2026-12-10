@@ -483,3 +483,5 @@ textarea.line { resize: none; overflow: hidden; min-height: 44px; }
   .view-tabs button[aria-pressed="true"] { box-shadow: none; background: #ebebea; font-weight: 600; }
 }
 .peek-title { font-size: 24px !important; font-weight: 700 !important; }
+.save-ico { width: 34px; height: 34px; display: inline-grid; place-items: center; background: none !important; box-shadow: none !important; color: #1f1f1f; border-radius: 6px; }
+.save-ico:hover:not(:disabled) { background: #f1f1ef !important; }
