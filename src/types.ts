@@ -30,11 +30,18 @@ export type Category = {
   products: Product[]
 }
 
+export type Gender = 'woman' | 'man'
+export type HairId = 'straight-short' | 'straight-medium' | 'straight-long' | 'straight-sleek' | 'curly-short' | 'curly-medium' | 'curly-long' | 'curly-bulky' | 'bun'
+  | 'man-buzz' | 'man-short' | 'man-quiff' | 'man-curly'
+export type AccessoryId = 'glasses' | 'sunglasses' | 'earrings' | 'headband' | 'necklace' | 'beard' | 'moustache'
+
 export type AvatarConfig = {
-  hair: 'straight-short' | 'straight-medium' | 'straight-long' | 'straight-sleek' | 'curly-short' | 'curly-medium' | 'curly-long' | 'bun'
-  face: 'happy' | 'calm' | 'wink'
-  outfit: 'tee' | 'hoodie' | 'collar'
-  accessory: 'none' | 'glasses' | 'earrings' | 'headband'
+  gender: Gender
+  hair: HairId
+  face: 'happy' | 'calm' | 'wink' | 'laugh' | 'surprised' | 'cool'
+  outfit: 'tee' | 'hoodie' | 'collar' | 'turtleneck' | 'vneck' | 'jacket'
+  /** Se pueden llevar varios a la vez. */
+  accessories: AccessoryId[]
   /** Ids de la paleta (ver src/avatar.ts), no colores sueltos. */
   bg: string
   skin: string

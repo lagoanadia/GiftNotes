@@ -2,7 +2,7 @@ import { useId } from 'react'
 import type { AvatarConfig } from '../types'
 import { avatarVars } from '../avatar'
 
-/** Dibujo SVG del avatar. Todo son curvas Bézier y los colores salen de variables CSS (ver avatarVars). */
+// Pelo detrás de la cabeza (vacío = no hay).
 const BACK: Record<string, string> = {
   'straight-short': 'M56 100 C 46 54 72 26 100 26 C 128 26 154 54 144 100 C 120 110 80 110 56 100 Z',
   'straight-medium': 'M54 98 C 42 52 70 24 100 24 C 130 24 158 52 146 98 C 150 116 150 134 144 146 C 128 154 72 154 56 146 C 50 134 50 116 54 98 Z',
@@ -11,19 +11,61 @@ const BACK: Record<string, string> = {
   'curly-short': 'M54 98 Q 40 86 48 70 Q 40 52 58 44 Q 62 24 84 28 Q 100 14 116 28 Q 138 24 142 44 Q 160 52 152 70 Q 160 86 146 98 C 120 106 80 106 54 98 Z',
   'curly-medium': 'M50 104 Q 32 92 42 74 Q 30 52 52 42 Q 56 20 82 26 Q 100 10 118 26 Q 144 20 148 42 Q 170 52 158 74 Q 168 92 150 104 Q 154 124 138 128 C 118 112 82 112 62 128 Q 46 124 50 104 Z',
   'curly-long': 'M50 104 Q 32 92 42 74 Q 30 52 52 42 Q 56 20 82 26 Q 100 10 118 26 Q 144 20 148 42 Q 170 52 158 74 Q 168 92 150 104 Q 170 120 158 138 Q 168 156 150 168 Q 130 180 100 178 Q 70 180 50 168 Q 32 156 42 138 Q 30 120 50 104 Z',
+  'curly-bulky': 'M44 108 Q 20 96 30 70 Q 14 46 40 34 Q 40 8 72 14 Q 100 -4 128 14 Q 160 8 160 34 Q 186 46 170 70 Q 180 96 156 108 Q 160 130 142 134 C 122 120 78 120 58 134 Q 40 130 44 108 Z',
   bun: 'M56 100 C 46 54 72 26 100 26 C 128 26 154 54 144 100 C 120 110 80 110 56 100 Z',
+  'man-buzz': '',
+  'man-short': 'M56 100 C 48 56 72 30 100 30 C 128 30 152 56 144 100 C 120 108 80 108 56 100 Z',
+  'man-quiff': 'M56 100 C 48 56 72 30 100 30 C 128 30 152 56 144 100 C 120 108 80 108 56 100 Z',
+  'man-curly': 'M56 100 C 48 56 72 30 100 30 C 128 30 152 56 144 100 C 120 108 80 108 56 100 Z',
+}
+
+// Pelo por delante de la cabeza: forma del flequillo + brillo.
+type Front = { paths: string[]; hi: string }
+const FRONT: Record<string, Front> = {
+  fringe: { paths: ['M57 92 C 53 52 76 31 100 31 C 128 31 149 52 143 92 C 138 74 130 64 118 60 C 104 70 80 70 66 78 C 62 82 59 86 57 92 Z'], hi: 'M74 50 C 84 39 104 35 122 41 C 104 41 88 45 74 50 Z' },
+  curtain: { paths: ['M100 33 C 72 33 52 54 52 100 C 52 114 54 122 52 132 C 66 118 64 86 80 66 C 88 58 96 54 100 52 Z', 'M100 33 C 128 33 148 54 148 100 C 148 114 146 122 148 132 C 134 118 136 86 120 66 C 112 58 104 54 100 52 Z'], hi: 'M68 56 C 76 44 90 38 100 38 C 88 42 78 50 68 56 Z' },
+  sleek: { paths: ['M100 33 C 74 33 56 52 57 90 C 58 98 60 102 62 104 C 64 90 70 72 82 62 C 90 56 96 54 100 52 Z', 'M100 33 C 126 33 144 52 143 90 C 142 98 140 102 138 104 C 136 90 130 72 118 62 C 110 56 104 54 100 52 Z'], hi: 'M72 48 C 82 40 94 37 100 38 C 90 41 80 46 72 48 Z' },
+  curly: { paths: ['M57 86 C 53 52 76 31 100 31 C 126 31 147 52 143 86 Q 134 70 126 72 Q 120 56 106 62 Q 96 52 84 62 Q 70 56 68 72 Q 62 70 57 86 Z'], hi: 'M76 46 C 86 38 104 36 120 42 C 104 42 90 44 76 46 Z' },
+  curlyBulky: { paths: ['M54 88 C 46 48 72 22 100 22 C 130 22 154 48 146 88 Q 136 66 126 68 Q 120 48 104 54 Q 96 40 82 52 Q 66 46 66 68 Q 56 64 54 88 Z'], hi: 'M72 40 C 84 28 106 26 126 34 C 106 34 90 36 72 40 Z' },
+  bun: { paths: ['M57 88 C 55 52 78 32 100 32 C 124 32 145 52 143 88 C 134 66 118 54 100 54 C 82 54 66 66 57 88 Z'], hi: 'M72 52 C 84 42 104 40 124 48 C 104 46 88 48 72 52 Z' },
+  buzz: { paths: ['M58 90 C 55 54 76 36 100 36 C 124 36 145 54 142 90 C 138 72 126 62 100 60 C 74 62 62 72 58 90 Z'], hi: 'M78 46 C 88 40 108 40 120 46 C 106 44 90 44 78 46 Z' },
+  manShort: { paths: ['M57 92 C 51 50 74 28 102 28 C 130 28 149 50 143 92 C 140 72 132 60 118 56 C 100 62 84 58 70 64 C 62 72 59 84 57 92 Z'], hi: 'M72 46 C 84 34 106 30 124 38 C 104 36 88 40 72 46 Z' },
+  manQuiff: { paths: ['M57 92 C 48 52 62 24 94 18 C 124 14 150 38 143 92 C 140 72 132 60 118 54 C 100 46 82 50 70 62 C 62 72 59 84 57 92 Z'], hi: 'M70 40 C 80 26 100 20 122 26 C 102 26 84 32 70 40 Z' },
+  manCurly: { paths: ['M57 90 C 52 56 62 34 82 30 Q 90 18 106 24 Q 124 18 130 34 C 148 42 148 70 143 90 Q 134 70 126 70 Q 118 58 100 60 Q 82 58 74 70 Q 64 72 57 90 Z'], hi: 'M78 38 C 88 30 106 28 122 34 C 106 34 90 36 78 38 Z' },
+}
+const FRONT_OF: Record<string, string> = {
+  'straight-short': 'fringe', 'straight-medium': 'fringe', 'straight-long': 'curtain', 'straight-sleek': 'sleek',
+  'curly-short': 'curly', 'curly-medium': 'curly', 'curly-long': 'curly', 'curly-bulky': 'curlyBulky', bun: 'bun',
+  'man-buzz': 'buzz', 'man-short': 'manShort', 'man-quiff': 'manQuiff', 'man-curly': 'manCurly',
+}
+
+const BROWS: Record<AvatarConfig['face'], [string, string]> = {
+  happy: ['M70 88 C 75 83 85 82 92 86', 'M108 86 C 115 82 125 83 130 88'],
+  calm: ['M71 88 C 77 85 86 85 92 87', 'M108 87 C 114 85 123 85 129 88'],
+  wink: ['M70 88 C 75 83 85 82 92 86', 'M108 83 C 115 79 125 80 130 85'],
+  laugh: ['M70 86 C 75 81 85 80 92 84', 'M108 84 C 115 80 125 81 130 86'],
+  surprised: ['M70 82 C 75 77 85 76 92 80', 'M108 80 C 115 76 125 77 130 82'],
+  cool: ['M70 89 C 76 87 86 87 92 89', 'M108 89 C 114 87 124 87 130 89'],
 }
 
 type Props = { config: AvatarConfig; className?: string; /** miniatura de un selector: sin ids de capa y con otro encuadre */ thumb?: boolean; view?: string }
 
+/** Dibujo SVG del avatar. Todo son curvas Bézier y los colores salen de variables CSS (ver avatarVars). */
 export default function Avatar({ config, className, thumb, view = '0 0 200 200' }: Props) {
   const clip = 'av-' + useId().replace(/[^a-zA-Z0-9]/g, '')
-  const { hair, face, outfit, accessory } = config
+  const { gender, hair, face, outfit, accessories } = config
+  const has = (id: string) => (accessories as string[]).includes(id)
+  const man = gender === 'man'
   const lid = (n: string) => (thumb ? undefined : `layer-${n}`)
-  const front = hair === 'bun' ? 'bun' : hair === 'straight-sleek' ? 'sleek' : hair === 'straight-long' ? 'curtain' : hair.startsWith('curly') ? 'curly' : 'fringe'
   const R = thumb ? 150 : 100
+  const front = FRONT[FRONT_OF[hair] ?? 'fringe']
+  const [browL, browR] = BROWS[face]
+  const browW = man ? 4.4 : 3.2
+  const back = BACK[hair] ?? ''
+
   return (
-    <svg className={`avatar-svg${className ? ` ${className}` : ''}`} viewBox={view} preserveAspectRatio={thumb ? 'xMidYMid slice' : undefined} role={thumb ? 'presentation' : 'img'} aria-label={thumb ? undefined : 'Your avatar'} aria-hidden={thumb ? true : undefined}
+    <svg className={`avatar-svg${className ? ` ${className}` : ''}`} viewBox={view} preserveAspectRatio={thumb ? 'xMidYMid slice' : undefined}
+      role={thumb ? 'presentation' : 'img'} aria-label={thumb ? undefined : 'Your avatar'} aria-hidden={thumb ? true : undefined}
       strokeLinecap="round" strokeLinejoin="round" style={avatarVars(config)}>
       <defs><clipPath id={clip}><circle cx="100" cy="100" r={R} /></clipPath></defs>
       <g clipPath={`url(#${clip})`}>
@@ -33,7 +75,7 @@ export default function Avatar({ config, className, thumb, view = '0 0 200 200' 
         </g>
 
         <g id={lid('back-hair')}>
-          <path className="av-hair" d={BACK[hair] ?? BACK['straight-short']} />
+          {back && <path className="av-hair" d={back} />}
           {hair === 'bun' && <>
             <path className="av-hair" d="M100 6 C 115 6 126 17 126 30 C 126 39 119 44 110 44 C 104 46 96 46 90 44 C 81 42 74 38 74 30 C 74 17 85 6 100 6 Z" />
             <path className="av-hair-hi" opacity=".6" d="M84 16 C 92 9 108 9 116 16 C 106 13 94 13 84 16 Z" />
@@ -55,11 +97,24 @@ export default function Avatar({ config, className, thumb, view = '0 0 200 200' 
             <path className="av-outfit-lt" d="M84 146 C 76 152 70 162 68 172 C 78 176 88 180 98 192 C 92 176 88 160 84 146 Z" />
             <path className="av-outfit-lt" d="M116 146 C 124 152 130 162 132 172 C 122 176 112 180 102 192 C 108 176 112 160 116 146 Z" />
           </>}
+          {outfit === 'jacket' && <>
+            <path className="av-outfit-lt" d="M82 164 C 90 176 96 188 100 200 C 104 188 110 176 118 164 C 108 170 92 170 82 164 Z" />
+            <path className="av-outfit-dk" d="M80 162 C 70 176 66 188 64 200 C 80 196 92 192 100 200 C 96 186 90 172 80 162 Z" />
+            <path className="av-outfit-dk" d="M120 162 C 130 176 134 188 136 200 C 120 196 108 192 100 200 C 104 186 110 172 120 162 Z" />
+          </>}
         </g>
 
         <g id={lid('neck-shadow')}>
-          <path className="av-skin" d="M85 130 C 86 150 84 160 80 166 C 90 182 110 182 120 166 C 116 160 114 150 115 130 Z" />
-          <path className="av-skin-sh" d="M86 130 C 88 168 112 168 114 130 C 110 150 90 150 86 130 Z" opacity=".85" />
+          <path className="av-skin" d={man ? 'M82 130 C 83 150 81 160 77 166 C 88 184 112 184 123 166 C 119 160 117 150 118 130 Z' : 'M85 130 C 86 150 84 160 80 166 C 90 182 110 182 120 166 C 116 160 114 150 115 130 Z'} />
+          <path className="av-skin-sh" opacity=".85" d={man ? 'M83 130 C 85 168 115 168 117 130 C 112 150 88 150 83 130 Z' : 'M86 130 C 88 168 112 168 114 130 C 110 150 90 150 86 130 Z'} />
+          {outfit === 'vneck' && <>
+            <path className="av-skin" d="M79 166 C 90 176 96 184 100 194 C 104 184 110 176 121 166 C 110 182 90 182 79 166 Z" />
+            <path className="avs-outfit-dk" strokeWidth="4" d="M78 166 C 90 176 96 184 100 194 C 104 184 110 176 122 166" />
+          </>}
+          {outfit === 'turtleneck' && <>
+            <path className="av-outfit" d="M80 148 C 90 156 110 156 120 148 C 122 162 122 172 120 180 C 108 186 92 186 80 180 C 78 172 78 162 80 148 Z" />
+            <path className="av-shade" opacity=".18" d="M80 168 C 92 174 108 174 120 168 C 121 174 121 178 120 180 C 108 186 92 186 80 180 C 79 178 79 174 80 168 Z" />
+          </>}
         </g>
 
         <g id={lid('head-ears')}>
@@ -67,16 +122,16 @@ export default function Avatar({ config, className, thumb, view = '0 0 200 200' 
           <path className="av-skin" d="M138 90 C 150 87 154 106 145 114 C 142 117 139 115 137 112 C 137 104 137 96 138 90 Z" />
           <path className="av-skin-sh" d="M57 98 C 52 98 52 106 57 108 C 59 105 59 101 57 98 Z" />
           <path className="av-skin-sh" d="M143 98 C 148 98 148 106 143 108 C 141 105 141 101 143 98 Z" />
-          <path className="av-skin" d="M100 38 C 70 38 58 62 59 88 C 60 112 72 138 100 144 C 128 138 140 112 141 88 C 142 62 130 38 100 38 Z" />
+          <path className="av-skin" d={man ? 'M100 38 C 70 38 58 62 59 88 C 60 114 70 136 88 142 C 94 145 106 145 112 142 C 130 136 140 114 141 88 C 142 62 130 38 100 38 Z' : 'M100 38 C 70 38 58 62 59 88 C 60 112 72 138 100 144 C 128 138 140 112 141 88 C 142 62 130 38 100 38 Z'} />
           <path className="av-skin-sh" opacity=".32" d="M141 86 C 141 112 128 138 100 144 C 124 132 133 112 133 92 C 133 88 137 86 141 86 Z" />
         </g>
 
         <g id={lid('face-features')}>
-          <ellipse className="av-blush" opacity=".32" cx="72" cy="114" rx="8" ry="5" />
-          <ellipse className="av-blush" opacity=".32" cx="128" cy="114" rx="8" ry="5" />
+          <ellipse className="av-blush" opacity={man ? '.14' : '.32'} cx="72" cy="114" rx="8" ry="5" />
+          <ellipse className="av-blush" opacity={man ? '.14' : '.32'} cx="128" cy="114" rx="8" ry="5" />
           <path className="avs-skin-sh" strokeWidth="2.4" d="M101 104 C 104 110 104 113 100 114 C 98.5 114.4 97.5 113.8 97 113" />
-          <path className="avs-hair" strokeWidth="3.2" d={face === 'calm' ? 'M71 88 C 77 85 86 85 92 87' : 'M70 88 C 75 83 85 82 92 86'} />
-          <path className="avs-hair" strokeWidth="3.2" d={face === 'wink' ? 'M108 83 C 115 79 125 80 130 85' : face === 'calm' ? 'M108 87 C 114 85 123 85 129 88' : 'M108 86 C 115 82 125 83 130 88'} />
+          <path className="avs-hair" strokeWidth={browW} d={browL} />
+          <path className="avs-hair" strokeWidth={browW} d={browR} />
           {face === 'happy' && <>
             <ellipse className="av-ink" cx="82" cy="98" rx="4" ry="5" /><ellipse className="av-ink" cx="118" cy="98" rx="4" ry="5" />
             <circle className="av-white" cx="83.6" cy="96.2" r="1.5" /><circle className="av-white" cx="119.6" cy="96.2" r="1.5" />
@@ -92,45 +147,54 @@ export default function Avatar({ config, className, thumb, view = '0 0 200 200' 
             <path className="avs-ink" strokeWidth="3" d="M111 99 C 115 94 122 94 126 99" />
             <path className="avs-ink" strokeWidth="3" d="M90 126 C 98 133 108 132 112 123" />
           </>}
+          {face === 'laugh' && <>
+            <path className="avs-ink" strokeWidth="3" d="M75 100 C 79 93 87 93 91 100" /><path className="avs-ink" strokeWidth="3" d="M109 100 C 113 93 121 93 125 100" />
+            <path className="av-ink" d="M82 121 C 88 144 112 144 118 121 C 110 126 90 126 82 121 Z" />
+            <path className="av-blush" opacity=".9" d="M91 136 C 96 142 104 142 109 136 C 104 133 96 133 91 136 Z" />
+          </>}
+          {face === 'surprised' && <>
+            <ellipse className="av-ink" cx="82" cy="98" rx="4.6" ry="6" /><ellipse className="av-ink" cx="118" cy="98" rx="4.6" ry="6" />
+            <circle className="av-white" cx="83.8" cy="95.6" r="1.7" /><circle className="av-white" cx="119.8" cy="95.6" r="1.7" />
+            <ellipse className="av-ink" cx="100" cy="130" rx="5.5" ry="7" />
+            <ellipse className="av-blush" opacity=".8" cx="100" cy="133" rx="3" ry="2.6" />
+          </>}
+          {face === 'cool' && <>
+            <ellipse className="av-ink" cx="82" cy="99" rx="4.2" ry="3.2" /><ellipse className="av-ink" cx="118" cy="99" rx="4.2" ry="3.2" />
+            <path className="avs-ink" strokeWidth="2.8" d="M76 96 C 80 94 86 94 89 96" /><path className="avs-ink" strokeWidth="2.8" d="M111 96 C 114 94 120 94 124 96" />
+            <path className="avs-ink" strokeWidth="3" d="M91 127 C 98 130 106 129 111 124" />
+          </>}
         </g>
 
         <g id={lid('front-hair')}>
-          {front === 'fringe' && <>
-            <path className="av-hair" d="M57 92 C 53 52 76 31 100 31 C 128 31 149 52 143 92 C 138 74 130 64 118 60 C 104 70 80 70 66 78 C 62 82 59 86 57 92 Z" />
-            <path className="av-hair-hi" opacity=".7" d="M74 50 C 84 39 104 35 122 41 C 104 41 88 45 74 50 Z" />
-          </>}
-          {front === 'sleek' && <>
-            <path className="av-hair" d="M100 33 C 74 33 56 52 57 90 C 58 98 60 102 62 104 C 64 90 70 72 82 62 C 90 56 96 54 100 52 Z" />
-            <path className="av-hair" d="M100 33 C 126 33 144 52 143 90 C 142 98 140 102 138 104 C 136 90 130 72 118 62 C 110 56 104 54 100 52 Z" />
-            <path className="av-hair-hi" opacity=".7" d="M72 48 C 82 40 94 37 100 38 C 90 41 80 46 72 48 Z" />
-          </>}
-          {front === 'curtain' && <>
-            <path className="av-hair" d="M100 33 C 72 33 52 54 52 100 C 52 114 54 122 52 132 C 66 118 64 86 80 66 C 88 58 96 54 100 52 Z" />
-            <path className="av-hair" d="M100 33 C 128 33 148 54 148 100 C 148 114 146 122 148 132 C 134 118 136 86 120 66 C 112 58 104 54 100 52 Z" />
-            <path className="av-hair-hi" opacity=".7" d="M68 56 C 76 44 90 38 100 38 C 88 42 78 50 68 56 Z" />
-          </>}
-          {front === 'curly' && <>
-            <path className="av-hair" d="M57 86 C 53 52 76 31 100 31 C 126 31 147 52 143 86 Q 134 70 126 72 Q 120 56 106 62 Q 96 52 84 62 Q 70 56 68 72 Q 62 70 57 86 Z" />
-            <path className="av-hair-hi" opacity=".7" d="M76 46 C 86 38 104 36 120 42 C 104 42 90 44 76 46 Z" />
-          </>}
-          {front === 'bun' && <>
-            <path className="av-hair" d="M57 88 C 55 52 78 32 100 32 C 124 32 145 52 143 88 C 134 66 118 54 100 54 C 82 54 66 66 57 88 Z" />
-            <path className="av-hair-hi" opacity=".7" d="M72 52 C 84 42 104 40 124 48 C 104 46 88 48 72 52 Z" />
-          </>}
+          {front.paths.map((d) => <path key={d} className="av-hair" d={d} />)}
+          <path className="av-hair-hi" opacity=".7" d={front.hi} />
         </g>
 
         <g id={lid('accessories')}>
-          {accessory === 'glasses' && <>
+          {has('beard') && <path className="av-hair" fillRule="evenodd" d="M60 100 C 60 130 76 150 100 152 C 124 150 140 130 140 100 C 136 114 130 118 122 118 C 114 114 86 114 78 118 C 70 118 64 114 60 100 Z M82 126 C 86 118 114 118 118 126 C 116 142 84 142 82 126 Z" />}
+          {has('moustache') && <path className="av-hair" d="M82 118 C 88 111 96 113 100 117 C 104 113 112 111 118 118 C 112 123 106 120 100 122 C 94 120 88 123 82 118 Z" />}
+          {has('headband') && <path className="avs-accent" strokeWidth="7" d="M58 78 C 72 50 128 50 142 78" />}
+          {has('glasses') && <>
             <circle className="av-accent" opacity=".1" cx="82" cy="98" r="13" /><circle className="av-accent" opacity=".1" cx="118" cy="98" r="13" />
             <circle className="avs-accent" strokeWidth="3" cx="82" cy="98" r="13" /><circle className="avs-accent" strokeWidth="3" cx="118" cy="98" r="13" />
             <path className="avs-accent" strokeWidth="3" d="M95 96 C 98 93 102 93 105 96" />
             <path className="avs-accent" strokeWidth="3" d="M69 97 C 66 96 63 96 60 98" /><path className="avs-accent" strokeWidth="3" d="M131 97 C 134 96 137 96 140 98" />
           </>}
-          {accessory === 'earrings' && <>
+          {has('sunglasses') && <>
+            <path className="av-ink" d="M68 93 C 68 90 76 90 82 90 C 90 90 96 91 96 97 C 96 105 90 109 82 109 C 74 109 68 104 68 93 Z" />
+            <path className="av-ink" d="M132 93 C 132 90 124 90 118 90 C 110 90 104 91 104 97 C 104 105 110 109 118 109 C 126 109 132 104 132 93 Z" />
+            <path className="avs-ink" strokeWidth="3" d="M96 93 C 98 91 102 91 104 93" />
+            <path className="avs-ink" strokeWidth="3" d="M68 93 C 65 93 63 94 60 96" /><path className="avs-ink" strokeWidth="3" d="M132 93 C 135 93 137 94 140 96" />
+            <path className="av-white" opacity=".25" d="M72 95 C 74 93 78 92 82 92 C 78 94 75 96 72 95 Z" />
+          </>}
+          {has('earrings') && <>
             <circle className="av-accent" cx="57" cy="117" r="3.6" /><circle className="av-accent" cx="143" cy="117" r="3.6" />
             <circle className="av-white" opacity=".6" cx="56" cy="116" r="1.1" /><circle className="av-white" opacity=".6" cx="142" cy="116" r="1.1" />
           </>}
-          {accessory === 'headband' && <path className="avs-accent" strokeWidth="7" d="M58 78 C 72 50 128 50 142 78" />}
+          {has('necklace') && <>
+            <path className="avs-accent" strokeWidth="2.4" d="M84 158 C 90 174 110 174 116 158" />
+            <circle className="av-accent" cx="100" cy="172" r="3.4" />
+          </>}
         </g>
       </g>
     </svg>

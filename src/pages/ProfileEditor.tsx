@@ -2,19 +2,17 @@ import { useState } from 'react'
 import type { AvatarConfig } from '../types'
 import Avatar from '../components/Avatar'
 import Icon, { type IconName } from '../components/Icon'
-import { ACCENTS, ACCESSORIES, BACKGROUNDS, FACES, HAIR_COLORS, HAIR_STYLES, OUTFITS, OUTFIT_COLORS, SKINS, normalizeAvatar } from '../avatar'
+import { ACCENTS, BACKGROUNDS, FACES, GENDERS, HAIR_COLORS, OUTFITS, OUTFIT_COLORS, SKINS, accessoriesFor, fitGender, hairFor, normalizeAvatar, toggleAccessory } from '../avatar'
 
 type Props = { avatar?: AvatarConfig; onChange: (a: AvatarConfig) => void }
-type Tab = 'hair' | 'face' | 'outfit' | 'accessories'
+type Tab = 'body' | 'hair' | 'face' | 'outfit' | 'accessories'
 type Choice = { id: string; label: string; c?: string; base?: string }
 
-/** Cada pestaña: icono, opciones (se ven como miniaturas del avatar) y el color que le corresponde. */
-const TABS: { id: Tab; label: string; icon: IconName; key: keyof AvatarConfig; list: Choice[]; view: string; color: keyof AvatarConfig; colors: Choice[] }[] = [
-  { id: 'hair', label: 'Hair', icon: 'hair', key: 'hair', list: HAIR_STYLES, view: '10 0 180 190', color: 'hairColor', colors: HAIR_COLORS },
-  { id: 'face', label: 'Face', icon: 'smile', key: 'face', list: FACES, view: '40 30 120 130', color: 'skin', colors: SKINS },
-  { id: 'outfit', label: 'Outfit', icon: 'shirt', key: 'outfit', list: OUTFITS, view: '8 120 184 80', color: 'outfitColor', colors: OUTFIT_COLORS },
-  { id: 'accessories', label: 'Accessories', icon: 'glasses', key: 'accessory', list: ACCESSORIES, view: '40 30 120 130', color: 'accent', colors: ACCENTS },
+const TABS: { id: Tab; label: string; icon: IconName }[] = [
+  { id: 'body', label: 'Gender and skin tone', icon: 'user' }, { id: 'hair', label: 'Hair', icon: 'hair' }, { id: 'face', label: 'Face', icon: 'smile' },
+  { id: 'outfit', label: 'Outfit', icon: 'shirt' }, { id: 'accessories', label: 'Accessories', icon: 'glasses' },
 ]
+const HEAD = '10 0 180 190', FACE = '40 30 120 130', FIT = '8 120 184 80', ACC = '30 28 140 150'
 
 function Swatches({ label, list, value, onPick }: { label: string; list: Choice[]; value: string; onPick: (id: string) => void }) {
   return (
@@ -26,10 +24,23 @@ function Swatches({ label, list, value, onPick }: { label: string; list: Choice[
   )
 }
 
+/** Cuadrícula de miniaturas: cada una es el avatar con esa opción aplicada (sin textos). */
+function Thumbs({ label, items, view, isOn, onPick }: { label: string; items: { id: string; label: string; config: AvatarConfig }[]; view: string; isOn: (id: string) => boolean; onPick: (id: string) => void }) {
+  return (
+    <div role="group" aria-label={label} className="thumbs">
+      {items.map((o) => (
+        <button key={o.id} type="button" className="av-thumb" aria-pressed={isOn(o.id)} aria-label={o.label} title={o.label} onClick={() => onPick(o.id)}>
+          <Avatar thumb view={view} config={o.config} />
+        </button>
+      ))}
+    </div>
+  )
+}
+
 /** Pantalla "Profile": avatar en vivo + editor visual (sin textos). Se guarda junto al resto del admin (Ctrl+S). */
 export default function ProfileEditor({ avatar, onChange }: Props) {
   const a = normalizeAvatar(avatar)
-  const [tab, setTab] = useState<Tab>('hair')
+  const [tab, setTab] = useState<Tab>('body')
   const set = (patch: Partial<AvatarConfig>) => onChange({ ...a, ...patch })
   const t = TABS.find((x) => x.id === tab) ?? TABS[0]
 
@@ -50,15 +61,25 @@ export default function ProfileEditor({ avatar, onChange }: Props) {
             ))}
           </div>
           <div role="tabpanel" id="av-panel" aria-labelledby={`tab-${t.id}`} className="ed-panel">
-            <div role="group" aria-label={t.label} className="thumbs">
-              {t.list.map((o) => (
-                <button key={o.id} type="button" className="av-thumb" aria-pressed={a[t.key] === o.id} aria-label={o.label} title={o.label}
-                  onClick={() => set({ [t.key]: o.id } as Partial<AvatarConfig>)}>
-                  <Avatar thumb view={t.view} config={{ ...a, [t.key]: o.id } as AvatarConfig} />
-                </button>
-              ))}
-            </div>
-            <Swatches label={`${t.label} color`} list={t.colors} value={a[t.color] as string} onPick={(id) => set({ [t.color]: id } as Partial<AvatarConfig>)} />
+            {tab === 'body' && <>
+              <Thumbs label="Gender" view={HEAD} items={GENDERS.map((g) => ({ ...g, config: fitGender(a, g.id) }))} isOn={(id) => a.gender === id} onPick={(id) => onChange(fitGender(a, id as AvatarConfig['gender']))} />
+              <Swatches label="Skin tone" list={SKINS} value={a.skin} onPick={(id) => set({ skin: id })} />
+            </>}
+            {tab === 'hair' && <>
+              <Thumbs label="Hair style" view={HEAD} items={hairFor(a.gender).map((h) => ({ ...h, config: { ...a, hair: h.id } }))} isOn={(id) => a.hair === id} onPick={(id) => set({ hair: id as AvatarConfig['hair'] })} />
+              <Swatches label="Hair color" list={HAIR_COLORS} value={a.hairColor} onPick={(id) => set({ hairColor: id })} />
+            </>}
+            {tab === 'face' &&
+              <Thumbs label="Expression" view={FACE} items={FACES.map((f) => ({ ...f, config: { ...a, face: f.id } }))} isOn={(id) => a.face === id} onPick={(id) => set({ face: id as AvatarConfig['face'] })} />}
+            {tab === 'outfit' && <>
+              <Thumbs label="Outfit" view={FIT} items={OUTFITS.map((o) => ({ ...o, config: { ...a, outfit: o.id } }))} isOn={(id) => a.outfit === id} onPick={(id) => set({ outfit: id as AvatarConfig['outfit'] })} />
+              <Swatches label="Outfit color" list={OUTFIT_COLORS} value={a.outfitColor} onPick={(id) => set({ outfitColor: id })} />
+            </>}
+            {tab === 'accessories' && <>
+              <Thumbs label="Accessories (pick several)" view={ACC} items={accessoriesFor(a.gender).map((o) => ({ ...o, config: { ...a, accessories: [o.id] } }))}
+                isOn={(id) => a.accessories.includes(id as AvatarConfig['accessories'][number])} onPick={(id) => set({ accessories: toggleAccessory(a.accessories, id as AvatarConfig['accessories'][number]) })} />
+              <Swatches label="Accessory color" list={ACCENTS} value={a.accent} onPick={(id) => set({ accent: id })} />
+            </>}
           </div>
         </div>
       </div>
