@@ -98,7 +98,7 @@ export default function Avatar({ config, className, thumb, view = '0 0 200 200' 
         </g>
 
         <g id={lid('shoulders-outfit')}>
-          {outfit === 'hoodie' && <path className="av-outfit-dk" d="M62 174 C 60 160 72 151 86 150 C 94 155 106 155 114 150 C 128 151 140 160 138 174 Z" />}
+          {outfit === 'hoodie' && <path className="av-outfit-dk" d="M62 172 C 58 146 76 138 100 138 C 124 138 142 146 138 172 Z" />}
           <path className="av-outfit" d="M8 200 C 12 176 38 168 80 164 C 90 168 110 168 120 164 C 162 168 188 176 192 200 Z" />
           <path className="av-shade" opacity=".16" d="M120 164 C 162 168 188 176 192 200 C 176 190 150 180 122 172 Z" />
           <path className="av-shade" opacity=".1" d="M80 164 C 38 168 12 176 8 200 C 24 188 50 180 78 172 Z" />
