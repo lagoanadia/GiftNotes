@@ -1,4 +1,13 @@
+import { authUser, checkPassword, cleanUser, makeToken } from './_lib'
+
 export async function POST(request: Request) {
-  const ok = request.headers.get('x-admin-password') === process.env.ADMIN_PASSWORD
-  return new Response(null, { status: ok ? 204 : 401 })
+  const body = await request.json().catch(() => null)
+  if (!body) { // old admin check by header
+    return new Response(null, { status: authUser(request) ? 204 : 401 })
+  }
+  const u = cleanUser(body.username)
+  if (!u || !(await checkPassword(u, String(body.password ?? '')))) {
+    return new Response('Usuario o contraseña incorrectos', { status: 401 })
+  }
+  return Response.json({ username: u, token: makeToken(u) })
 }

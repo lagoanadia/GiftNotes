@@ -7,6 +7,8 @@ import ItemsEditor from '../components/ItemsEditor'
 import Icon from '../components/Icon'
 import ProfileEditor from './ProfileEditor'
 import { fetchWishlist } from '../useWishlist'
+import { authHeaders, setSession, useSession } from '../auth'
+import { navigate } from '../router'
 import { price } from '../format'
 import { placeBySection, sectionKey } from '../sections'
 
@@ -34,7 +36,6 @@ function move<T>(arr: T[], i: number, d: number) {
 }
 
 export default function AdminPage({ onSaved }: Props) {
-  const [pw, setPw] = useState(() => sessionStorage.getItem('wl-pw') ?? '')
   const [authed, setAuthed] = useState(false)
   const [draft, setDraft] = useState<Wishlist | null>(null)
   const [gifts, setGifts] = useState<Gifts>({})
@@ -66,32 +67,17 @@ export default function AdminPage({ onSaved }: Props) {
     window.addEventListener('beforeunload', h)
     return () => window.removeEventListener('beforeunload', h)
   }, [dirty])
-  useEffect(() => { if (pw) void login(pw, true) }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  const session = useSession()
+  useEffect(() => {
+    if (!session) { navigate('/entrar?next=/admin'); return }
+    void (async () => {
+      const r = await fetchWishlist(session.username)
+      if (r.notFound) { setSession(null); return }
+      setDraft(r.data); setGifts(r.gifts); setAuthed(true); setStatus('')
+    })()
+  }, [session?.username]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  async function login(p: string, silent = false) {
-    const r = await fetch('/api/login', { method: 'POST', headers: { 'x-admin-password': p } }).catch(() => null)
-    if (!r?.ok) { if (!silent) setStatus('Contraseña incorrecta'); sessionStorage.removeItem('wl-pw'); return }
-    sessionStorage.setItem('wl-pw', p)
-    const { data, gifts } = await fetchWishlist(p)
-    setDraft(data); setGifts(gifts); setAuthed(true); setStatus('')
-  }
-
-  if (!authed || !draft) {
-    return (
-      <div className="desk admin-desk">
-        <main className="book login" id="contenido">
-          <form onSubmit={(e) => { e.preventDefault(); void login(pw) }}>
-            <p className="eyebrow">Solo para ti</p>
-            <h1 className="title">Editar wishlist</h1>
-            <label className="lb" htmlFor="pw">Contraseña</label>
-            <input id="pw" className="input" type="password" autoComplete="current-password" value={pw} onChange={(e) => setPw(e.target.value)} />
-            <button className="btn dark" type="submit">Entrar</button>
-            <p className="error" role="alert">{status}</p>
-          </form>
-        </main>
-      </div>
-    )
-  }
+  if (!authed || !draft || !session) return <div className="loading" role="status">Abriendo tu panel…</div>
 
   const d = draft
   const update = (next: Wishlist) => { setDraft(next); setDirty(true); setStatus('') }
@@ -104,7 +90,7 @@ export default function AdminPage({ onSaved }: Props) {
   async function upload(pi: number, file: File) {
     setStatus('Subiendo foto…')
     try {
-      const r = await fetch('/api/upload', { method: 'POST', headers: { 'x-admin-password': pw, 'Content-Type': 'image/jpeg' }, body: await shrink(file) })
+      const r = await fetch('/api/upload', { method: 'POST', headers: { ...authHeaders(), 'Content-Type': 'image/jpeg' }, body: await shrink(file) })
       if (!r.ok) throw new Error()
       setProd(pi, { image: (await r.json()).url })
       setStatus('Foto lista. No olvides guardar.')
@@ -113,7 +99,7 @@ export default function AdminPage({ onSaved }: Props) {
 
   async function removeGift(productId: string) {
     if (!confirm('¿Quitar la marca de regalado? Volverá a aparecer como libre.')) return
-    const r = await fetch(`/api/gift?productId=${encodeURIComponent(productId)}`, { method: 'DELETE', headers: { 'x-admin-password': pw } })
+    const r = await fetch(`/api/gift?productId=${encodeURIComponent(productId)}`, { method: 'DELETE', headers: authHeaders() })
     if (r.ok) { const g = { ...gifts }; delete g[productId]; setGifts(g); setStatus('Marca quitada.') }
   }
 
@@ -122,7 +108,7 @@ export default function AdminPage({ onSaved }: Props) {
     const bad = d.categories.find((c) => !c.name.trim())
     if (bad) return setStatus('Hay una pestaña sin nombre.')
     setBusy(true); setStatus('Guardando…')
-    const r = await fetch('/api/wishlist', { method: 'PUT', headers: { 'x-admin-password': pw, 'Content-Type': 'application/json' }, body: JSON.stringify(d) }).catch(() => null)
+    const r = await fetch('/api/wishlist', { method: 'PUT', headers: { ...authHeaders(), 'Content-Type': 'application/json' }, body: JSON.stringify(d) }).catch(() => null)
     setBusy(false)
     if (r?.ok) { setDirty(false); setStatus('¡Guardado! ✓'); onSaved() } else setStatus('Error al guardar. Prueba otra vez.')
   }
@@ -221,7 +207,8 @@ export default function AdminPage({ onSaved }: Props) {
                 : <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2e9e5b" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>}
             </button>
             <span className="save-txt sr-only" role="status">{status || (dirty ? 'Sin guardar' : 'Guardado')}</span>
-            <Link to="/" className="back small">Ver la web ›</Link>
+            <Link to={`/u/${session.username}`} className="back small">Ver mi wishlist ›</Link>
+            <button type="button" className="logout" onClick={() => { setSession(null); navigate('/') }}>Salir</button>
           </span>
         </header>
 

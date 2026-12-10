@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import fallback from './wishlist.json'
+import { authHeaders } from './auth'
 import type { Category, Gifts, TabColor, Wishlist } from './types'
 
 const COLORS: TabColor[] = ['rosa', 'amarillo', 'verde', 'azul']
@@ -22,24 +23,28 @@ export function normalize(raw: Partial<Wishlist> | null): Wishlist {
   }
 }
 
-export async function fetchWishlist(password?: string) {
+/** user '' = the original wishlist at "/". notFound = that user doesn't exist. */
+export async function fetchWishlist(user = '') {
   try {
-    const r = await fetch('/api/wishlist', { headers: password ? { 'x-admin-password': password } : {} })
+    const r = await fetch(`/api/wishlist${user ? `?u=${encodeURIComponent(user)}` : ''}`, { headers: authHeaders() })
+    if (r.status === 404) return { user, data: null, gifts: {} as Gifts, notFound: true }
     if (!r.ok) throw new Error()
     const j = await r.json()
-    return { data: normalize(j.data), gifts: (j.gifts ?? {}) as Gifts }
+    return { user: String(j.user ?? user), data: normalize(j.data), gifts: (j.gifts ?? {}) as Gifts, notFound: false }
   } catch {
-    return { data: normalize(null), gifts: {} as Gifts }
+    return { user, data: normalize(null), gifts: {} as Gifts, notFound: false }
   }
 }
 
-export function useWishlist() {
+export function useWishlist(user = '') {
   const [data, setData] = useState<Wishlist | null>(null)
   const [gifts, setGifts] = useState<Gifts>({})
+  const [owner, setOwner] = useState('')
+  const [notFound, setNotFound] = useState(false)
   const reload = useCallback(async () => {
-    const r = await fetchWishlist()
-    setData(r.data); setGifts(r.gifts)
-  }, [])
-  useEffect(() => { void reload() }, [reload])
-  return { data, gifts, setGifts, reload }
+    const r = await fetchWishlist(user)
+    setData(r.data); setGifts(r.gifts); setOwner(r.user); setNotFound(r.notFound)
+  }, [user])
+  useEffect(() => { setData(null); void reload() }, [reload])
+  return { data, gifts, setGifts, reload, owner, notFound }
 }
