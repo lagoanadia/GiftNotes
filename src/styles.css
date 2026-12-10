@@ -752,3 +752,9 @@ html.dark { filter: invert(.92) hue-rotate(180deg); background: #fff; }
 html.dark body img, html.dark body svg image, html.dark .social-av, html.dark .avatar-card > svg, html.dark .av-thumb, html.dark .mac-hero::before, html.dark .admin-desk .book::before, html.dark .theme-sw button, html.dark .av-sw { filter: invert(1) hue-rotate(180deg); }
 html.dark .admin-desk::before, html.dark .mac-bg::before, html.dark .switch[aria-checked="true"] { filter: invert(1) hue-rotate(180deg); }
 html.dark .switch[aria-checked="true"] { background: var(--acc2); }
+/* miniaturas sin líneas grises en las esquinas */
+.av-thumb { position: relative; background: transparent; box-shadow: none !important; isolation: isolate; }
+.av-thumb .avatar-svg { display: block; border-radius: 14px; }
+.av-thumb::after { content: ''; position: absolute; inset: 0; border-radius: 14px; pointer-events: none; box-shadow: rgba(15,15,15,.1) 0 0 0 1px inset; }
+.av-thumb:hover::after { box-shadow: rgba(15,15,15,.3) 0 0 0 1px inset; }
+.av-thumb[aria-pressed="true"]::after { box-shadow: #1f1f1f 0 0 0 3px inset; }
