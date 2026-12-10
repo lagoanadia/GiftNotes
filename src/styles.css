@@ -768,3 +768,6 @@ html.dark .mac-bg::before, html.dark .admin-desk::before { background: linear-gr
 @keyframes save-blink { 50% { opacity: .35; } }
 @media (prefers-reduced-motion: reduce) { .save-ico.dirty { animation: none; } }
 html.dark .save-ico { filter: invert(1) hue-rotate(180deg); }
+.theme-sw { flex-wrap: nowrap; gap: 6px; }
+.theme-sw button { width: 28px; height: 28px; }
+html.dark .set-theme em { filter: invert(1) hue-rotate(180deg); }

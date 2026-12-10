@@ -103,7 +103,6 @@ export default function ProfileEditor({ avatar, onChange, username, onRename, th
                 <button key={x.id} type="button" role="radio" aria-checked={cur.id === x.id} aria-label={x.label} title={x.label} style={{ background: x.swatch }} onClick={() => onTheme(x.id)} />
               ))}
             </div>
-            <p>Tus amigos ven tu wishlist con este tema.</p>
           </div>
         </aside>}
       </div>
