@@ -788,3 +788,7 @@ html.dark .set-theme em { filter: invert(1) hue-rotate(180deg); }
 html.dark .fr-bg::before { filter: invert(1) hue-rotate(180deg); background: linear-gradient(110deg, #1c1c1c 0%, #2a2a2a 55%, var(--azul) 130%); }
 /* misma portada en todas las páginas */
 .mac-bg::before, .admin-desk::before, .fr-bg::before { height: 140px !important; max-height: none !important; }
+/* modo oscuro: los colores del tema no cambian */
+html.dark { filter: invert(1) hue-rotate(180deg); background: #f1f1f1; }
+html.dark :is([class*=" c-"], [class^="c-"], .sel-dot, .mac-seg i[style], .mac-col-h i[style], .mac-intro, .mac-badge, .social-cta, .fr-av, .fr-badge, .giver, .chip, .save-ico.dirty, .tab, .note-tag, .set-theme em, .mac-title > span) { filter: invert(1) hue-rotate(180deg); }
+html.dark .social-layout i[style] { filter: invert(1) hue-rotate(180deg); }
