@@ -808,3 +808,11 @@ html.dark .social-layout i[style] { filter: invert(1) hue-rotate(180deg); }
 .save-ico { width: 46px !important; height: 46px !important; border-radius: 50% !important; background: #2e9e5b !important; color: #fff !important; box-shadow: 0 4px 14px #2e9e5b55 !important; }
 .save-ico svg { width: 22px; height: 22px; stroke: currentColor; }
 .save-ico.dirty { background: #d93a3a !important; color: #fff !important; box-shadow: 0 4px 14px #d93a3a66 !important; }
+/* emoji del tema: siempre en el mismo sitio, sobre el borde de la portada */
+.mac-hero::before, .admin-desk .book::before { content: none !important; display: none !important; }
+.social-main { position: relative; }
+.social-main::before { content: var(--emoji); position: absolute; z-index: 5; top: 108px; left: 40px; font-size: 60px; line-height: 1; pointer-events: none; }
+@media (max-width: 899px) { .social-main::before { left: 20px; font-size: 48px; top: 112px; } }
+.mac-hero { padding-top: 44px !important; }
+.admin-desk .book { padding-top: 40px !important; }
+html.dark .social-main::before { filter: invert(1) hue-rotate(180deg); }
