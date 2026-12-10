@@ -99,11 +99,9 @@ export default function Avatar({ config, className, thumb, view = '0 0 200 200' 
             <circle className="av-outfit-lt" cx="80" cy="190" r="2.4" /><circle className="av-outfit-lt" cx="120" cy="190" r="2.4" />
           </>}
           {outfit === 'hoodie' && <>
-            <path className="av-outfit-dk av-ln" d="M56 170 C 52 146 74 134 100 134 C 126 134 148 146 144 170 C 130 182 70 182 56 170 Z" />
-            <path className="av-skin av-ln" d="M83 142 C 83 156 81 164 79 170 C 92 182 108 182 121 170 C 119 164 117 156 117 142 Z" />
-            <path className="av-outfit-dk av-ln" strokeWidth="3" d="M80 166 C 90 182 110 182 120 166 C 123 166 125 168 127 170 C 115 192 85 192 73 170 C 75 168 77 166 80 166 Z" />
-            <path className="avs-outfit-lt" strokeWidth="3" d="M92 188 C 91 193 92 198 90 200" />
-            <path className="avs-outfit-lt" strokeWidth="3" d="M108 188 C 109 193 108 198 110 200" />
+            <path className="av-outfit-dk av-ln" d="M56 170 C 52 146 70 136 86 136 C 86 150 85 160 83 167 C 92 174 108 174 117 167 C 115 160 114 150 114 136 C 130 136 148 146 144 170 C 138 184 120 192 100 192 C 80 192 62 184 56 170 Z" />
+            <path className="avs-outfit-lt" strokeWidth="3" d="M92 186 C 91 192 92 197 90 200" />
+            <path className="avs-outfit-lt" strokeWidth="3" d="M108 186 C 109 192 108 197 110 200" />
           </>}
           {outfit === 'turtleneck' && <>
             <path className="av-outfit" d="M79 130 C 79 144 79 154 78 163 C 90 178 110 178 122 163 C 121 154 121 144 121 130 C 110 134 90 134 79 130 Z" />
