@@ -40,7 +40,7 @@ type Props = { config: AvatarConfig; className?: string; /** miniatura de un sel
 /** Dibujo SVG del avatar (estilo cartoon con contorno). Todo son curvas Bézier y los colores salen de variables CSS (ver avatarVars). */
 export default function Avatar({ config, className, thumb, view = '0 0 200 200' }: Props) {
   const uid = 'av-' + useId().replace(/[^a-zA-Z0-9]/g, '')
-  const clip = uid + 'c', grad = uid + 'g', face = uid + 'f'
+  const clip = uid + 'c', grad = uid + 'g', face = uid + 'f', mclip = uid + 'm'
   const { gender, hair, eyes, brows, mouth, outfit, accessories } = config
   const has = (id: string) => (accessories as string[]).includes(id)
   const man = gender === 'man'
@@ -57,6 +57,7 @@ export default function Avatar({ config, className, thumb, view = '0 0 200 200' 
       strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" style={avatarVars(config)}>
       <defs>
         <clipPath id={clip}><circle cx="100" cy="100" r={R} /></clipPath>
+        <clipPath id={mclip}><path d="M87 119 C 89 134 111 134 113 119 Z" /></clipPath>
         <clipPath id={face}><path d={man ? FACE_MAN : FACE} /></clipPath>
         <linearGradient id={grad} gradientUnits="userSpaceOnUse" x1="0" y1="10" x2="0" y2="110">
           <stop offset="0" className="av-g0" /><stop offset="1" className="av-g1" />
@@ -140,8 +141,12 @@ export default function Avatar({ config, className, thumb, view = '0 0 200 200' 
             <path className="av-tongue" d="M94 130 C 97 134 103 134 106 130 C 103 128 97 128 94 130 Z" />
           </>}
           {mouth === 'grin' && <>
-            <path className="av-mouth av-ln" strokeWidth="3" d="M87 119 C 89 134 111 134 113 119 Z" />
-            <path className="av-white" d="M88.5 120 C 96 123 104 123 111.5 120 C 111 124 107 126 100 126 C 93 126 89 124 88.5 120 Z" />
+            <path className="av-mouth" d="M87 119 C 89 134 111 134 113 119 Z" />
+            <g clipPath={`url(#${mclip})`}>
+              <path className="av-white" d="M84 116 C 95 116 105 116 116 116 C 116 120 116 122 116 124.5 C 108 126 92 126 84 124.5 C 84 122 84 120 84 116 Z" />
+              <path className="av-tongue" d="M92 136 C 96 128 104 128 108 136 Z" />
+            </g>
+            <path className="avs-ink" strokeWidth="3" d="M87 119 C 89 134 111 134 113 119 Z" />
           </>}
           {mouth === 'laugh' && <>
             <path className="av-mouth av-ln" strokeWidth="3" d="M84 117 C 86 142 114 142 116 117 Z" />
