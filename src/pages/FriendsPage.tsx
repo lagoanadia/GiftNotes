@@ -48,7 +48,7 @@ export default function FriendsPage() {
 
   return (
     <div className="social-layout">
-    <SocialSidebar data={data ?? { title: 'Mi wishlist', subtitle: '', intro: '', categories: [] }} owner={session.username} base={`/u/${session.username}`} />
+    <SocialSidebar data={data ?? { title: `${session.username} wishlist`, subtitle: '', intro: '', categories: [] }} owner={session.username} base={`/u/${session.username}`} />
     <div className="social-main">
     <div className="fr-bg">
       <main className="fr" id="contenido">

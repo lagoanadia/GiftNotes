@@ -40,9 +40,10 @@ export async function fetchWishlist(user = '') {
     if (r.status === 404) return { user, data: null, gifts: {} as Gifts, notFound: true }
     if (!r.ok) throw new Error()
     const j = await r.json()
-    const got = { user: String(j.user ?? user), data: normalize(j.data), gifts: (j.gifts ?? {}) as Gifts }
+    const who = String(j.user ?? user)
+    const got = { user: who, data: { ...normalize(j.data), title: `${who} wishlist` }, gifts: (j.gifts ?? {}) as Gifts }
     CACHE.set(user, got); CACHE.set(got.user, got)
-    return { user: String(j.user ?? user), data: normalize(j.data), gifts: (j.gifts ?? {}) as Gifts, notFound: false }
+    return { ...got, notFound: false }
   } catch {
     return { user, data: normalize(null), gifts: {} as Gifts, notFound: false }
   }

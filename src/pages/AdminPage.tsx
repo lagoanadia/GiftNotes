@@ -332,8 +332,6 @@ export default function AdminPage({ onSaved }: Props) {
         ) : (<div className="edit-cols">
         <section aria-labelledby="h-general" className="block">
           <h1 id="h-general" className="title">Portada</h1>
-          <label className="lb" htmlFor="f-title">Título</label>
-          <input id="f-title" className="line serif" value={d.title} onChange={(e) => update({ ...d, title: e.target.value })} />
           <label className="lb" htmlFor="f-intro">Presentación</label>
           <AutoTextarea id="f-intro" className="line" value={d.intro} onChange={(e) => update({ ...d, intro: e.target.value })} />
         </section>
