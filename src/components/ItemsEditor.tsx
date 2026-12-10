@@ -1,4 +1,5 @@
 import type { SubItem } from '../types'
+import Icon from './Icon'
 
 type Props = { items: SubItem[]; onChange: (items: SubItem[]) => void; idPrefix: string }
 
@@ -19,11 +20,11 @@ export default function ItemsEditor({ items, onChange, idPrefix }: Props) {
           <input id={`${idPrefix}-${it.id}`} className="line" type="url" inputMode="url" aria-label={`Enlace del producto ${i + 1}`} placeholder="https://"
             value={it.url} onChange={(e) => set(i, { url: e.target.value })} />
           <button type="button" className="mini-btn danger" aria-label={`Quitar ${it.name || `producto ${i + 1}`}`}
-            onClick={() => onChange(items.filter((_, j) => j !== i))}>✕</button>
+            onClick={() => onChange(items.filter((_, j) => j !== i))}><Icon name="close" size={14} /></button>
         </div>
       ))}
       <button type="button" className="dashed" onClick={() => onChange([...items, { id: uid(), name: '', price: 0, url: '' }])}>
-        ＋ Añadir otro producto
+        <Icon name="plus" size={14} /> Añadir otro producto
       </button>
     </div>
   )

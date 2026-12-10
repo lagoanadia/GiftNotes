@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Product } from '../types'
 import { price } from '../format'
+import Icon from './Icon'
 
 type Props = { product: Product; gifted: boolean; onGifted: (id: string) => void; headingLevel?: 1 | 2 }
 
@@ -42,7 +43,7 @@ export default function ProductDetail({ product, gifted, onGifted, headingLevel 
       {product.reason && <p className="prod-reason">{product.reason}</p>}
       <div className="prod-meta">
         {(product.price > 0 || !product.items?.length) && <span className="prod-price">{price(product.price)}</span>}
-        {product.priority && <span className="note-tag">★ Me hace mucha ilusión</span>}
+        {product.priority && <span className="note-tag"><Icon name="star" size={14} /> Me hace mucha ilusión</span>}
       </div>
       {!!product.items?.length && (
         <ul className="sub-list" aria-label="Productos de este regalo">
@@ -52,7 +53,7 @@ export default function ProductDetail({ product, gifted, onGifted, headingLevel 
               <span className="sub-price">{it.price > 0 ? price(it.price) : ''}</span>
               {!gifted && it.url && (
                 <a className="btn small" href={it.url} target="_blank" rel="noopener noreferrer">
-                  Ver <span aria-hidden="true">↗</span><span className="sr-only"> {it.name} (se abre en otra pestaña)</span>
+                  Ver <Icon name="external" size={14} /><span className="sr-only"> {it.name} (se abre en otra pestaña)</span>
                 </a>
               )}
             </li>
@@ -60,16 +61,16 @@ export default function ProductDetail({ product, gifted, onGifted, headingLevel 
         </ul>
       )}
       {gifted ? (
-        <p className="gifted-msg" role="status">🎁 Este regalo ya lo tiene alguien. ¡Gracias!</p>
+        <p className="gifted-msg" role="status"><Icon name="gift" size={16} /> Este regalo ya lo tiene alguien. ¡Gracias!</p>
       ) : (
         <div className="actions">
           {product.url && (
             <a className="btn primary" href={product.url} target="_blank" rel="noopener noreferrer">
-              Ver dónde comprarlo <span aria-hidden="true">↗</span><span className="sr-only"> (se abre en otra pestaña)</span>
+              Ver dónde comprarlo <Icon name="external" size={14} /><span className="sr-only"> (se abre en otra pestaña)</span>
             </a>
           )}
           <button className="btn" type="button" onClick={() => { setError(''); dialog.current?.showModal() }}>
-            <span aria-hidden="true">🎁 </span>Lo regalo yo
+            <Icon name="gift" size={16} /> Lo regalo yo
           </button>
         </div>
       )}

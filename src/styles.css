@@ -515,3 +515,8 @@ textarea.line { resize: none; overflow: hidden; min-height: 44px; }
 .admin-desk .block + .block { margin-top: 56px; padding-top: 40px; border-top: 1px solid #e3e2de; }
 .admin-desk .swatches { margin: 22px 0 26px; }
 .admin-desk .chips { margin-bottom: 28px; }
+
+/* iconos SVG (nunca emojis) */
+.ico { vertical-align: -3px; flex: none; }
+.view-tabs button .ico, .dashed .ico, .add-chip .ico { margin-right: 2px; }
+.peek-x, .dnd-add { display: inline-grid; place-items: center; }

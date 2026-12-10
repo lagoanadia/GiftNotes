@@ -4,6 +4,7 @@ import Link from '../components/Link'
 import Photo from '../components/Photo'
 import AutoTextarea from '../components/AutoTextarea'
 import ItemsEditor from '../components/ItemsEditor'
+import Icon from '../components/Icon'
 import { fetchWishlist } from '../useWishlist'
 import { price } from '../format'
 
@@ -210,14 +211,14 @@ export default function AdminPage({ onSaved }: Props) {
         </header>
 
         <nav className="view-tabs" aria-label="Vistas">
-          <button aria-pressed={view === 'edit'} onClick={() => setView('edit')}>🏠 Portada y categorías</button>
-          <button aria-pressed={view === 'all'} onClick={() => setView('all')}>🎁 Regalos</button>
+          <button aria-pressed={view === 'edit'} onClick={() => setView('edit')}><Icon name="home" /> Portada y categorías</button>
+          <button aria-pressed={view === 'all'} onClick={() => setView('all')}><Icon name="gift" /> Regalos</button>
         </nav>
 
         {view === 'all' ? (
           <section className="block" aria-labelledby="h-all">
-            <h1 id="h-all" className="title">🎁 Regalos</h1>
-            <p className="status">Arrastra con <span aria-hidden="true">⋮⋮</span> para cambiar el orden o de grupo.</p>
+            <h1 id="h-all" className="title"><Icon name="gift" size={28} /> Regalos</h1>
+            <p className="status">Arrastra con <Icon name="grip" size={14} /> para cambiar el orden o de grupo.</p>
             <div className="dnd" onPointerMove={dragMove} onPointerUp={dragEnd} onPointerCancel={() => { setDrag(null); setOver(null) }}>
               {d.categories.map((c, ci) => (
                 <section key={c.id} className={`dnd-box${over && over.ci === ci ? ' hot' : ''}`} data-ci={ci} aria-label={c.name}>
@@ -234,9 +235,9 @@ export default function AdminPage({ onSaved }: Props) {
                             if (e.key === 'ArrowLeft' && ci > 0) { e.preventDefault(); moveTo(ci, p.id, ci - 1, 1e9) }
                             if (e.key === 'ArrowRight' && ci < d.categories.length - 1) { e.preventDefault(); moveTo(ci, p.id, ci + 1, 1e9) }
                           }}><svg width="10" height="16" viewBox="0 0 10 16" fill="currentColor" aria-hidden="true"><circle cx="2.5" cy="3" r="1.5"/><circle cx="7.5" cy="3" r="1.5"/><circle cx="2.5" cy="8" r="1.5"/><circle cx="7.5" cy="8" r="1.5"/><circle cx="2.5" cy="13" r="1.5"/><circle cx="7.5" cy="13" r="1.5"/></svg></button>
-                        {p.image ? <img src={p.image} alt="" className="all-img" /> : <span className="all-img">★</span>}
+                        {p.image ? <img src={p.image} alt="" className="all-img" /> : <span className="all-img"><Icon name="star" size={16} /></span>}
                         <button type="button" className="dnd-name" onClick={() => { setSel(ci); setPeek({ ci, pid: p.id }) }}>{p.name || 'Sin nombre'}</button>
-                        {gifts[p.id] && <span className="giver">🎁</span>}
+                        {gifts[p.id] && <span className="giver"><Icon name="gift" size={14} /></span>}
                         <span className="all-price">{p.price ? price(p.price) : '—'}</span>
                       </li>
                     ))}
@@ -251,7 +252,7 @@ export default function AdminPage({ onSaved }: Props) {
                   const p: Product = { id: uid(), name: '', reason: '', price: 0, image: '', imageAlt: '', url: '' }
                   update({ ...d, categories: d.categories.map((c, i) => (i === 0 ? { ...c, products: [...c.products, p] } : c)) })
                   setSel(0); setPeek({ ci: 0, pid: p.id })
-                }}>＋</button>
+                }}><Icon name="plus" size={22} /></button>
               )}
             </div>
             {peek && (() => {
@@ -261,9 +262,9 @@ export default function AdminPage({ onSaved }: Props) {
               const set = (patch: Partial<Product>) => update({ ...d, categories: d.categories.map((c, i) => i !== peek.ci ? c : { ...c, products: c.products.map((x) => x.id === p.id ? { ...x, ...patch } : x) }) })
               return (
                 <aside className="peek" aria-label={`Editar ${p.name}`}>
-                  <button type="button" className="peek-x" aria-label="Cerrar" onClick={() => setPeek(null)}>✕</button>
+                  <button type="button" className="peek-x" aria-label="Cerrar" onClick={() => setPeek(null)}><Icon name="close" size={16} /></button>
                   <label className="peek-img">
-                    {p.image ? <img src={p.image} alt="" /> : <span>★ Añadir foto</span>}
+                    {p.image ? <img src={p.image} alt="" /> : <span><Icon name="star" size={16} /> Añadir foto</span>}
                     <input type="file" accept="image/*" className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; if (f) { setSel(peek.ci); void upload(pi, f) } }} />
                   </label>
                   <input className="peek-title" value={p.name} placeholder="Sin nombre" aria-label="Nombre" onChange={(e) => set({ name: e.target.value })} />
@@ -275,7 +276,7 @@ export default function AdminPage({ onSaved }: Props) {
                   <div className="prop"><span>Enlace</span><input type="url" placeholder="https://" value={p.url} onChange={(e) => set({ url: e.target.value })} /></div>
                   <div className="prop"><span>Foto (alt)</span><input value={p.imageAlt} placeholder="Describe la foto" onChange={(e) => set({ imageAlt: e.target.value })} /></div>
                   <div className="prop"><span>Ilusión</span><input type="checkbox" checked={!!p.priority} onChange={(e) => set({ priority: e.target.checked })} /></div>
-                  <div className="prop"><span>Estado</span>{gifts[p.id] ? <button type="button" className="mini-btn" onClick={() => void removeGift(p.id)}>🎁 Regalado · quitar</button> : <em>Libre</em>}</div>
+                  <div className="prop"><span>Estado</span>{gifts[p.id] ? <button type="button" className="mini-btn" onClick={() => void removeGift(p.id)}><Icon name="gift" size={14} /> Regalado · quitar</button> : <em>Libre</em>}</div>
                   <ItemsEditor idPrefix={`pi-${p.id}`} items={p.items ?? []} onChange={(items) => set({ items })} />
                   <AutoTextarea className="peek-text" value={p.reason} placeholder="¿Por qué lo quieres?" onChange={(e) => set({ reason: e.target.value })} />
                   <button type="button" className="mini-btn danger" onClick={() => { if (!confirm(`¿Borrar "${p.name}"?`)) return; update({ ...d, categories: d.categories.map((c, i) => i !== peek.ci ? c : { ...c, products: c.products.filter((x) => x.id !== p.id) }) }); setPeek(null) }}>Borrar regalo</button>
@@ -309,7 +310,7 @@ export default function AdminPage({ onSaved }: Props) {
                 </button>
               </span>
             ))}
-            <button className="chip add-chip" onClick={addSection}>＋ Nueva</button>
+            <button className="chip add-chip" onClick={addSection}><Icon name="plus" size={14} /> Nueva</button>
           </div>
 
           {cat && (
@@ -344,9 +345,9 @@ export default function AdminPage({ onSaved }: Props) {
                       <button className="mini" aria-expanded={open} onClick={() => setOpenProd(open ? null : p.id)}>
                         <Photo className="mini-img" src={p.image} alt="" />
                         <span className="mini-name">{p.name || 'Nuevo regalo'}</span>
-                        {giver && <span className="giver">🎁 {giver === true ? 'Regalado' : giver}</span>}
+                        {giver && <span className="giver"><Icon name="gift" size={14} /> {giver === true ? 'Regalado' : giver}</span>}
                         <span className="mini-price">{price(p.price)}</span>
-                        <span className="chev" aria-hidden="true">{open ? '⌃' : '⌄'}</span>
+                        <span className="chev" aria-hidden="true"><Icon name={open ? 'chevUp' : 'chevDown'} size={16} /></span>
                       </button>
                       {open && (
                         <div className="prod-edit">
@@ -375,13 +376,13 @@ export default function AdminPage({ onSaved }: Props) {
                           <input id={`u-${p.id}`} className="line" type="url" inputMode="url" placeholder="https://" value={p.url} onChange={(e) => setProd(pi, { url: e.target.value })} />
                           <label className="check">
                             <input type="checkbox" checked={!!p.priority} onChange={(e) => setProd(pi, { priority: e.target.checked })} />
-                            <span>★ Me hace mucha ilusión</span>
+                            <span><Icon name="star" size={14} /> Me hace mucha ilusión</span>
                           </label>
                           <ItemsEditor idPrefix={`i-${p.id}`} items={p.items ?? []} onChange={(items) => setProd(pi, { items })} />
                           {giver && <button className="mini-btn" onClick={() => void removeGift(p.id)}>Quitar "regalado"</button>}
                           <div className="row-actions">
-                            <button className="mini-btn" disabled={pi === 0} onClick={() => setCat({ products: move(cat.products, pi, -1) })}>↑</button>
-                            <button className="mini-btn" disabled={pi === cat.products.length - 1} onClick={() => setCat({ products: move(cat.products, pi, 1) })}>↓</button>
+                            <button className="mini-btn" aria-label="Subir" disabled={pi === 0} onClick={() => setCat({ products: move(cat.products, pi, -1) })}><Icon name="up" size={16} /></button>
+                            <button className="mini-btn" aria-label="Bajar" disabled={pi === cat.products.length - 1} onClick={() => setCat({ products: move(cat.products, pi, 1) })}><Icon name="down" size={16} /></button>
                             <button className="mini-btn danger" onClick={() => { if (confirm(`¿Borrar "${p.name || 'este regalo'}"?`)) { setCat({ products: cat.products.filter((_, i) => i !== pi) }); setOpenProd(null) } }}>Borrar</button>
                           </div>
                         </div>
@@ -393,7 +394,7 @@ export default function AdminPage({ onSaved }: Props) {
               <button className="dashed" onClick={() => {
                 const p: Product = { id: uid(), name: '', reason: '', price: 0, image: '', imageAlt: '', url: '' }
                 setCat({ products: [...cat.products, p] }); setOpenProd(p.id)
-              }}>＋ Añadir regalo</button>
+              }}><Icon name="plus" size={14} /> Añadir regalo</button>
             </div>
           )}
         </section>
