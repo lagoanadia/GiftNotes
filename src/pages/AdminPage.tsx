@@ -245,7 +245,11 @@ export default function AdminPage({ onSaved }: Props) {
                     {c.products.map((p, pi) => (
                       <Fragment key={p.id}>
                       {sectionKey(p) !== (pi > 0 ? sectionKey(c.products[pi - 1]) : '') && (
-                        <li className={`dnd-sec${sectionKey(p) ? '' : ' empty'}`} data-ci={ci} data-pi={pi} data-sec={p.section ?? ''}>{sectionKey(p) ? p.section : ''}</li>
+                        <li className={`dnd-sec${sectionKey(p) ? '' : ' empty'}`} data-ci={ci} data-pi={pi} data-sec={p.section ?? ''}>{sectionKey(p) && <>
+                          <span>{p.section}</span>
+                          <button type="button" className="sec-x" aria-label={`Borrar sección ${p.section}`} title="Borrar sección (los regalos quedan libres)"
+                            onClick={() => { const k = sectionKey(p); update({ ...d, categories: d.categories.map((cc, i) => i !== ci ? cc : { ...cc, products: cc.products.map((x) => sectionKey(x) === k ? { ...x, section: undefined } : x) }) }) }}>✕</button>
+                        </>}</li>
                       )}
                       <li data-ci={ci} data-pi={pi} data-sec={p.section ?? ''}
                         className={`dnd-row${drag?.pid === p.id ? ' dragging' : ''}${over && over.ci === ci && over.pi === pi ? ' before' : ''}`}>
