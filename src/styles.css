@@ -570,3 +570,7 @@ textarea.line { resize: none; overflow: hidden; min-height: 44px; }
 .av-bgrow { display: flex; align-items: center; gap: 10px; margin-top: 12px; color: #787774; }
 .av-bgrow .av-swatches { margin: 0; gap: 6px; flex-wrap: nowrap; }
 .av-bgrow .av-sw { width: 24px; height: 24px; }
+
+/* rubor y lengua salen del tono de piel; --accent-color solo pinta los accesorios */
+.av-blush { fill: color-mix(in srgb, var(--skin-shadow) 55%, #e8607f); }
+.avs-outfit-lt { fill: none; stroke: color-mix(in srgb, var(--outfit-color) 50%, #fff); }

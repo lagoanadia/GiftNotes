@@ -47,8 +47,8 @@ export default function Avatar({ config, className, thumb, view = '0 0 200 200' 
           {outfit === 'tee' && <path className="avs-outfit-dk" strokeWidth="5" d="M80 167 C 90 188 110 188 120 167" />}
           {outfit === 'hoodie' && <>
             <path className="avs-outfit-dk" strokeWidth="6" d="M79 168 C 90 192 110 192 121 168" />
-            <path className="avs-accent" strokeWidth="2.6" d="M88 178 C 86 186 87 192 85 200" />
-            <path className="avs-accent" strokeWidth="2.6" d="M112 178 C 114 186 113 192 115 200" />
+            <path className="avs-outfit-lt" strokeWidth="2.6" d="M88 178 C 86 186 87 192 85 200" />
+            <path className="avs-outfit-lt" strokeWidth="2.6" d="M112 178 C 114 186 113 192 115 200" />
           </>}
           {outfit === 'collar' && <>
             <path className="av-outfit-lt" d="M84 146 C 76 152 70 162 68 172 C 78 176 88 180 98 192 C 92 176 88 160 84 146 Z" />
@@ -71,8 +71,8 @@ export default function Avatar({ config, className, thumb, view = '0 0 200 200' 
         </g>
 
         <g id={lid('face-features')}>
-          <ellipse className="av-accent" opacity=".26" cx="72" cy="114" rx="8" ry="5" />
-          <ellipse className="av-accent" opacity=".26" cx="128" cy="114" rx="8" ry="5" />
+          <ellipse className="av-blush" opacity=".32" cx="72" cy="114" rx="8" ry="5" />
+          <ellipse className="av-blush" opacity=".32" cx="128" cy="114" rx="8" ry="5" />
           <path className="avs-skin-sh" strokeWidth="2.4" d="M101 104 C 104 110 104 113 100 114 C 98.5 114.4 97.5 113.8 97 113" />
           <path className="avs-hair" strokeWidth="3.2" d={face === 'calm' ? 'M71 88 C 77 85 86 85 92 87' : 'M70 88 C 75 83 85 82 92 86'} />
           <path className="avs-hair" strokeWidth="3.2" d={face === 'wink' ? 'M108 83 C 115 79 125 80 130 85' : face === 'calm' ? 'M108 87 C 114 85 123 85 129 88' : 'M108 86 C 115 82 125 83 130 88'} />
@@ -80,7 +80,7 @@ export default function Avatar({ config, className, thumb, view = '0 0 200 200' 
             <ellipse className="av-ink" cx="82" cy="98" rx="4" ry="5" /><ellipse className="av-ink" cx="118" cy="98" rx="4" ry="5" />
             <circle className="av-white" cx="83.6" cy="96.2" r="1.5" /><circle className="av-white" cx="119.6" cy="96.2" r="1.5" />
             <path className="av-ink" d="M87 124 C 93 137 107 137 113 124 C 107 128 93 128 87 124 Z" />
-            <path className="av-accent" opacity=".75" d="M94 131 C 98 135 102 135 106 131 C 102 130 98 130 94 131 Z" />
+            <path className="av-blush" opacity=".9" d="M94 131 C 98 135 102 135 106 131 C 102 130 98 130 94 131 Z" />
           </>}
           {face === 'calm' && <>
             <path className="avs-ink" strokeWidth="3" d="M76 99 C 80 94 87 94 90 99" /><path className="avs-ink" strokeWidth="3" d="M110 99 C 114 94 121 94 125 99" />
