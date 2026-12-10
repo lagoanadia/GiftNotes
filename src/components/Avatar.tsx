@@ -83,7 +83,7 @@ export default function Avatar({ config, className, thumb, view = '0 0 200 200' 
         </g>
 
         <g id={lid('shoulders-outfit')}>
-          {outfit === 'hoodie' && <path className="av-outfit-dk" d="M62 172 C 58 146 76 138 100 138 C 124 138 142 146 138 172 Z" />}
+          {outfit === 'hoodie' && <path className="av-outfit-dk" d="M62 174 C 60 160 72 151 86 150 C 94 155 106 155 114 150 C 128 151 140 160 138 174 Z" />}
           <path className="av-outfit" d="M8 200 C 12 176 38 168 80 164 C 90 168 110 168 120 164 C 162 168 188 176 192 200 Z" />
           <path className="av-shade" opacity=".16" d="M120 164 C 162 168 188 176 192 200 C 176 190 150 180 122 172 Z" />
           <path className="av-shade" opacity=".1" d="M80 164 C 38 168 12 176 8 200 C 24 188 50 180 78 172 Z" />
@@ -112,8 +112,9 @@ export default function Avatar({ config, className, thumb, view = '0 0 200 200' 
             <path className="avs-outfit-dk" strokeWidth="4" d="M78 166 C 90 176 96 184 100 194 C 104 184 110 176 122 166" />
           </>}
           {outfit === 'turtleneck' && <>
-            <path className="av-outfit" d="M80 148 C 90 156 110 156 120 148 C 122 162 122 172 120 180 C 108 186 92 186 80 180 C 78 172 78 162 80 148 Z" />
-            <path className="av-shade" opacity=".18" d="M80 168 C 92 174 108 174 120 168 C 121 174 121 178 120 180 C 108 186 92 186 80 180 C 79 178 79 174 80 168 Z" />
+            <path className="av-outfit" d="M83 146 C 92 153 108 153 117 146 C 120 156 121 166 124 173 C 110 182 90 182 76 173 C 79 166 80 156 83 146 Z" />
+            <path className="avs-outfit-dk" strokeWidth="3" d="M84 148 C 92 156 108 156 116 148" />
+            <path className="avs-outfit-dk" strokeWidth="2" opacity=".6" d="M80 160 C 90 166 110 166 120 160" />
           </>}
         </g>
 
