@@ -54,7 +54,7 @@ export default function SocialSidebar({ data, owner, base, panel }: Props) {
               <button type="button" aria-pressed={panel.view === 'all'} onClick={() => panel.setView('all')}><Icon name="gift" /> Regalos</button>
             </div>}
             <Link to="/amigos" current={window.location.pathname.startsWith('/amigos')}><Icon name="users" /> Amigos{incoming.length > 0 && <span className="fr-badge" aria-label={`${incoming.length} solicitudes nuevas`}>{incoming.length}</span>}</Link>
-            <button type="button" onClick={() => { setSession(null); navigate(base || '/') }}><Icon name="logout" /> Salir</button>
+            <button type="button" onClick={() => { setSession(null); navigate('/entrar') }}><Icon name="logout" /> Salir</button>
             {friends.length > 0 && <>
               <p className="social-h">Amigos</p>
               {friends.slice(0, 12).map((n) => (
