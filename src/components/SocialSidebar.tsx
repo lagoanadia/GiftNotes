@@ -52,7 +52,6 @@ export default function SocialSidebar({ data, owner, base, panel }: Props) {
             {panel && <div className="social-sub" role="group" aria-label="Secciones del panel">
               <button type="button" aria-pressed={panel.view === 'edit'} onClick={() => panel.setView('edit')}><Icon name="home" /> Portada y categorías</button>
               <button type="button" aria-pressed={panel.view === 'all'} onClick={() => panel.setView('all')}><Icon name="gift" /> Regalos</button>
-              <button type="button" aria-pressed={panel.view === 'profile'} onClick={() => panel.setView('profile')}><Icon name="user" /> Profile</button>
             </div>}
             <Link to="/amigos"><Icon name="users" /> Amigos{incoming.length > 0 && <span className="fr-badge" aria-label={`${incoming.length} solicitudes nuevas`}>{incoming.length}</span>}</Link>
             <button type="button" onClick={() => { setSession(null); navigate(base || '/') }}><Icon name="logout" /> Salir</button>
