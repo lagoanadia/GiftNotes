@@ -24,6 +24,15 @@ export function normalize(raw: Partial<Wishlist> | null): Wishlist {
   }
 }
 
+type Got = { user: string; data: Wishlist; gifts: Gifts }
+const CACHE = new Map<string, Got>()
+/** Last loaded copy, so switching pages paints at once while it refreshes. */
+export const cached = (user = '') => CACHE.get(user)
+export function setCached(user: string, data: Wishlist) {
+  for (const [k, v] of CACHE) if (k === user || v.user === user) CACHE.set(k, { ...v, data })
+  if (!CACHE.has(user)) CACHE.set(user, { user, data, gifts: {} })
+}
+
 /** user '' = the original wishlist at "/". notFound = that user doesn't exist. */
 export async function fetchWishlist(user = '') {
   try {
@@ -31,6 +40,8 @@ export async function fetchWishlist(user = '') {
     if (r.status === 404) return { user, data: null, gifts: {} as Gifts, notFound: true }
     if (!r.ok) throw new Error()
     const j = await r.json()
+    const got = { user: String(j.user ?? user), data: normalize(j.data), gifts: (j.gifts ?? {}) as Gifts }
+    CACHE.set(user, got); CACHE.set(got.user, got)
     return { user: String(j.user ?? user), data: normalize(j.data), gifts: (j.gifts ?? {}) as Gifts, notFound: false }
   } catch {
     return { user, data: normalize(null), gifts: {} as Gifts, notFound: false }
@@ -38,14 +49,19 @@ export async function fetchWishlist(user = '') {
 }
 
 export function useWishlist(user = '') {
-  const [data, setData] = useState<Wishlist | null>(null)
-  const [gifts, setGifts] = useState<Gifts>({})
-  const [owner, setOwner] = useState('')
+  const c = cached(user)
+  const [data, setData] = useState<Wishlist | null>(c?.data ?? null)
+  const [gifts, setGifts] = useState<Gifts>(c?.gifts ?? {})
+  const [owner, setOwner] = useState(c?.user ?? '')
   const [notFound, setNotFound] = useState(false)
   const reload = useCallback(async () => {
     const r = await fetchWishlist(user)
     setData(r.data); setGifts(r.gifts); setOwner(r.user); setNotFound(r.notFound)
   }, [user])
-  useEffect(() => { setData(null); void reload() }, [reload])
+  useEffect(() => {
+    const k = cached(user)
+    if (k) { setData(k.data); setGifts(k.gifts); setOwner(k.user) } else setData(null)
+    void reload()
+  }, [reload]) // eslint-disable-line react-hooks/exhaustive-deps
   return { data, gifts, setGifts, reload, owner, notFound }
 }

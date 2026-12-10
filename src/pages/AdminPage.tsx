@@ -9,8 +9,8 @@ import Icon from '../components/Icon'
 import ProfileEditor from './ProfileEditor'
 import { useTheme } from '../theme'
 import SocialSidebar from '../components/SocialSidebar'
-import { fetchWishlist } from '../useWishlist'
-import { authHeaders, setSession, useSession } from '../auth'
+import { cached, fetchWishlist, setCached } from '../useWishlist'
+import { authHeaders, getSession, setSession, useSession } from '../auth'
 import { navigate } from '../router'
 import { price } from '../format'
 import { placeBySection, sectionKey } from '../sections'
@@ -39,9 +39,10 @@ function move<T>(arr: T[], i: number, d: number) {
 }
 
 export default function AdminPage({ onSaved }: Props) {
-  const [authed, setAuthed] = useState(false)
-  const [draft, setDraft] = useState<Wishlist | null>(null)
-  const [gifts, setGifts] = useState<Gifts>({})
+  const first = cached(getSession()?.username ?? '\0')
+  const [authed, setAuthed] = useState(!!first)
+  const [draft, setDraft] = useState<Wishlist | null>(first?.data ?? null)
+  const [gifts, setGifts] = useState<Gifts>(first?.gifts ?? {})
   const [sel, setSel] = useState(0)
   const [openProd, setOpenProd] = useState<string | null>(null)
   const [dirty, setDirty] = useState(false)
@@ -76,12 +77,13 @@ export default function AdminPage({ onSaved }: Props) {
     void (async () => {
       const r = await fetchWishlist(session.username)
       if (r.notFound) { setSession(null); return }
-      setDraft(r.data); setGifts(r.gifts); setAuthed(true); setStatus('')
+      if (!first) setDraft(r.data)
+      setGifts(r.gifts); setAuthed(true); setStatus('')
     })()
   }, [session?.username]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useTheme(draft?.theme)
-  if (!authed || !draft || !session) return <div className="loading" role="status">Abriendo tu panel…</div>
+  if (!authed || !draft || !session) return <div className="loading quiet" role="status"><span className="sr-only">Abriendo tu panel…</span></div>
 
   const d = draft
   const update = (next: Wishlist) => { setDraft(next); setDirty(true); setStatus('') }
@@ -114,7 +116,7 @@ export default function AdminPage({ onSaved }: Props) {
     setBusy(true); setStatus('Guardando…')
     const r = await fetch('/api/wishlist', { method: 'PUT', headers: { ...authHeaders(), 'Content-Type': 'application/json' }, body: JSON.stringify(d) }).catch(() => null)
     setBusy(false)
-    if (r?.ok) { setDirty(false); setStatus('¡Guardado! ✓'); onSaved() } else setStatus('Error al guardar. Prueba otra vez.')
+    if (r?.ok) { setCached(session!.username, d); setDirty(false); setStatus('¡Guardado! ✓'); onSaved() } else setStatus('Error al guardar. Prueba otra vez.')
   }
 
   function dragMove(e: React.PointerEvent) {

@@ -34,7 +34,7 @@ function PublicWishlist({ path }: { path: string }) {
   useTheme(data?.theme)
 
   if (notFound) return <div className="auth-bg"><main className="auth"><p className="auth-logo">🔍</p><h1>No existe @{user}</h1><p className="auth-alt"><a href="/">Volver</a></p></main></div>
-  if (!data) return <div className="loading" role="status">Abriendo la wishlist…</div>
+  if (!data) return <div className="loading quiet" role="status"><span className="sr-only">Abriendo la wishlist…</span></div>
 
   const gifted = (id: string) => setGifts({ ...gifts, [id]: true })
   const shell = (view: JSX.Element) => (
