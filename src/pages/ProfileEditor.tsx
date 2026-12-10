@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { AvatarConfig } from '../types'
 import Avatar from '../components/Avatar'
 import Icon, { type IconName } from '../components/Icon'
-import { ACCENTS, BACKGROUNDS, FACES, GENDERS, HAIR_COLORS, OUTFITS, OUTFIT_COLORS, SKINS, accessoriesFor, fitGender, hairFor, normalizeAvatar, toggleAccessory } from '../avatar'
+import { ACCENTS, BACKGROUNDS, BROWS, EYES, GENDERS, HAIR_COLORS, MOUTHS, OUTFITS, OUTFIT_COLORS, SKINS, accessoriesFor, fitGender, hairFor, normalizeAvatar, toggleAccessory } from '../avatar'
 
 type Props = { avatar?: AvatarConfig; onChange: (a: AvatarConfig) => void }
 type Tab = 'body' | 'hair' | 'face' | 'outfit' | 'accessories'
@@ -12,7 +12,7 @@ const TABS: { id: Tab; label: string; icon: IconName }[] = [
   { id: 'body', label: 'Gender and skin tone', icon: 'user' }, { id: 'hair', label: 'Hair', icon: 'hair' }, { id: 'face', label: 'Face', icon: 'smile' },
   { id: 'outfit', label: 'Outfit', icon: 'shirt' }, { id: 'accessories', label: 'Accessories', icon: 'glasses' },
 ]
-const HEAD = '10 0 180 190', FACE = '40 30 120 130', FIT = '8 120 184 80', ACC = '30 28 140 150'
+const HEAD = '10 0 180 190', EYE_V = '52 66 96 60', BROW_V = '52 62 96 60', MOUTH_V = '56 100 88 56', FIT = '8 120 184 80', ACC = '30 28 140 150'
 
 function Swatches({ label, list, value, onPick }: { label: string; list: Choice[]; value: string; onPick: (id: string) => void }) {
   return (
@@ -69,8 +69,11 @@ export default function ProfileEditor({ avatar, onChange }: Props) {
               <Thumbs label="Hair style" view={HEAD} items={hairFor(a.gender).map((h) => ({ ...h, config: { ...a, hair: h.id } }))} isOn={(id) => a.hair === id} onPick={(id) => set({ hair: id as AvatarConfig['hair'] })} />
               <Swatches label="Hair color" list={HAIR_COLORS} value={a.hairColor} onPick={(id) => set({ hairColor: id })} />
             </>}
-            {tab === 'face' &&
-              <Thumbs label="Expression" view={FACE} items={FACES.map((f) => ({ ...f, config: { ...a, face: f.id } }))} isOn={(id) => a.face === id} onPick={(id) => set({ face: id as AvatarConfig['face'] })} />}
+            {tab === 'face' && <>
+              <Thumbs label="Eyes" view={EYE_V} items={EYES.map((f) => ({ ...f, config: { ...a, eyes: f.id } }))} isOn={(id) => a.eyes === id} onPick={(id) => set({ eyes: id as AvatarConfig['eyes'] })} />
+              <Thumbs label="Eyebrows" view={BROW_V} items={BROWS.map((f) => ({ ...f, config: { ...a, brows: f.id } }))} isOn={(id) => a.brows === id} onPick={(id) => set({ brows: id as AvatarConfig['brows'] })} />
+              <Thumbs label="Mouth" view={MOUTH_V} items={MOUTHS.map((f) => ({ ...f, config: { ...a, mouth: f.id } }))} isOn={(id) => a.mouth === id} onPick={(id) => set({ mouth: id as AvatarConfig['mouth'] })} />
+            </>}
             {tab === 'outfit' && <>
               <Thumbs label="Outfit" view={FIT} items={OUTFITS.map((o) => ({ ...o, config: { ...a, outfit: o.id } }))} isOn={(id) => a.outfit === id} onPick={(id) => set({ outfit: id as AvatarConfig['outfit'] })} />
               <Swatches label="Outfit color" list={OUTFIT_COLORS} value={a.outfitColor} onPick={(id) => set({ outfitColor: id })} />

@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react'
-import type { AccessoryId, AvatarConfig, Gender, HairId } from './types'
+import type { AccessoryId, AvatarConfig, BrowsId, EyesId, Gender, HairId, MouthId } from './types'
 
 type Opt<T extends string = string> = { id: T; label: string }
 type HairOpt = Opt<HairId> & { for: Gender | 'both' }
@@ -13,13 +13,30 @@ export const HAIR_STYLES: HairOpt[] = [
   { id: 'curly-short', label: 'Curly, short', for: 'woman' }, { id: 'curly-medium', label: 'Curly, medium', for: 'woman' },
   { id: 'curly-long', label: 'Curly, long', for: 'woman' }, { id: 'bun', label: 'Bun', for: 'woman' },
   { id: 'curly-bulky', label: 'Curly, bulky', for: 'both' },
+  { id: 'side-swept-long', label: 'Side-swept, long', for: 'woman' }, { id: 'bob-bangs', label: 'Bob with bangs', for: 'woman' },
+  { id: 'twin-buns', label: 'Twin buns', for: 'woman' }, { id: 'side-ponytail', label: 'Side ponytail', for: 'woman' }, { id: 'braids', label: 'Braids', for: 'woman' },
+  { id: 'spiky-tufts', label: 'Spiky tufts', for: 'both' }, { id: 'wavy-messy', label: 'Messy waves', for: 'both' },
   { id: 'man-buzz', label: 'Buzz cut', for: 'man' }, { id: 'man-short', label: 'Side part', for: 'man' },
   { id: 'man-quiff', label: 'Quiff', for: 'man' }, { id: 'man-curly', label: 'Short curls', for: 'man' },
 ]
-export const FACES: Opt<AvatarConfig['face']>[] = [
-  { id: 'happy', label: 'Happy' }, { id: 'calm', label: 'Calm' }, { id: 'wink', label: 'Wink' },
-  { id: 'laugh', label: 'Laugh' }, { id: 'surprised', label: 'Surprised' }, { id: 'cool', label: 'Cool' },
+export const EYES: Opt<EyesId>[] = [
+  { id: 'dot', label: 'Round' }, { id: 'happy', label: 'Happy' }, { id: 'wink', label: 'Wink' }, { id: 'closed', label: 'Relaxed' },
+  { id: 'wide', label: 'Wide' }, { id: 'star', label: 'Stars' }, { id: 'cross', label: 'Crossed' },
 ]
+export const BROWS: Opt<BrowsId>[] = [
+  { id: 'arched', label: 'Arched' }, { id: 'flat', label: 'Flat' }, { id: 'raised', label: 'Raised' },
+  { id: 'angry', label: 'Angry' }, { id: 'worried', label: 'Worried' }, { id: 'one-raised', label: 'One raised' },
+]
+export const MOUTHS: Opt<MouthId>[] = [
+  { id: 'smile', label: 'Smile' }, { id: 'open', label: 'Open smile' }, { id: 'grin', label: 'Grin' }, { id: 'laugh', label: 'Laugh' },
+  { id: 'o', label: 'Surprised' }, { id: 'tongue', label: 'Tongue out' }, { id: 'flat', label: 'Flat' }, { id: 'frown', label: 'Frown' }, { id: 'smirk', label: 'Smirk' },
+]
+/** Las expresiones de antes (un solo "face") se traducen a la mezcla ojos + cejas + boca. */
+const OLD_FACE: Record<string, Pick<AvatarConfig, 'eyes' | 'brows' | 'mouth'>> = {
+  happy: { eyes: 'dot', brows: 'arched', mouth: 'open' }, calm: { eyes: 'happy', brows: 'flat', mouth: 'smile' },
+  wink: { eyes: 'wink', brows: 'one-raised', mouth: 'smirk' }, laugh: { eyes: 'happy', brows: 'arched', mouth: 'laugh' },
+  surprised: { eyes: 'wide', brows: 'raised', mouth: 'o' }, cool: { eyes: 'closed', brows: 'flat', mouth: 'smirk' },
+}
 export const OUTFITS: Opt<AvatarConfig['outfit']>[] = [
   { id: 'tee', label: 'T-shirt' }, { id: 'hoodie', label: 'Hoodie' }, { id: 'collar', label: 'Collar' },
   { id: 'turtleneck', label: 'Turtleneck' }, { id: 'vneck', label: 'V-neck' }, { id: 'jacket', label: 'Jacket' },
@@ -72,22 +89,22 @@ export const ACCENTS = [
 ]
 
 export const DEFAULT_AVATAR: AvatarConfig = {
-  gender: 'woman', hair: 'straight-short', face: 'happy', outfit: 'tee', accessories: [],
+  gender: 'woman', hair: 'straight-short', eyes: 'dot', brows: 'arched', mouth: 'open', outfit: 'tee', accessories: [],
   bg: 'sun', skin: 'peach', hairColor: 'chestnut', outfitColor: 'charcoal', accent: 'rose',
 }
 
 const pick = <T extends { id: string }>(list: T[], id: string | undefined) => list.find((o) => o.id === id) ?? list[0]
 
 /** Datos guardados antes de que existiera un campo (o con valores raros) vuelven a los de por defecto. */
-export function normalizeAvatar(a?: Partial<AvatarConfig> & { accessory?: string } | null): AvatarConfig {
-  const m = { ...DEFAULT_AVATAR, ...(a ?? {}) } as AvatarConfig & { accessory?: string }
+export function normalizeAvatar(a?: Partial<AvatarConfig> & { accessory?: string; face?: string } | null): AvatarConfig {
+  const m = { ...DEFAULT_AVATAR, ...(a?.face && OLD_FACE[a.face] && !a.eyes ? OLD_FACE[a.face] : {}), ...(a ?? {}) } as AvatarConfig & { accessory?: string }
   // ids antiguos: pelo sin largos y un solo accesorio
   const OLD: Record<string, HairId> = { short: 'straight-short', long: 'straight-long', curly: 'curly-medium' }
   const rawHair = OLD[m.hair as string] ?? m.hair
   const rawAcc = Array.isArray(a?.accessories) ? a!.accessories! : a?.accessory && a.accessory !== 'none' ? [a.accessory as AccessoryId] : []
   const gender = pick(GENDERS, m.gender).id
   const base: AvatarConfig = {
-    gender, hair: pick(HAIR_STYLES, rawHair).id, face: pick(FACES, m.face).id, outfit: pick(OUTFITS, m.outfit).id,
+    gender, hair: pick(HAIR_STYLES, rawHair).id, eyes: pick(EYES, m.eyes).id, brows: pick(BROWS, m.brows).id, mouth: pick(MOUTHS, m.mouth).id, outfit: pick(OUTFITS, m.outfit).id,
     accessories: [...new Set(rawAcc.filter((x) => ACCESSORIES.some((o) => o.id === x)))],
     bg: pick(BACKGROUNDS, m.bg).id, skin: pick(SKINS, m.skin).id, hairColor: pick(HAIR_COLORS, m.hairColor).id,
     outfitColor: pick(OUTFIT_COLORS, m.outfitColor).id, accent: pick(ACCENTS, m.accent).id,

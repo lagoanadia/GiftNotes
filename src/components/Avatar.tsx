@@ -13,6 +13,13 @@ const BACK: Record<string, string> = {
   'curly-long': 'M50 104 Q 32 92 42 74 Q 30 52 52 42 Q 56 20 82 26 Q 100 10 118 26 Q 144 20 148 42 Q 170 52 158 74 Q 168 92 150 104 Q 170 120 158 138 Q 168 156 150 168 Q 130 180 100 178 Q 70 180 50 168 Q 32 156 42 138 Q 30 120 50 104 Z',
   'curly-bulky': 'M44 108 Q 20 96 30 70 Q 14 46 40 34 Q 40 8 72 14 Q 100 -4 128 14 Q 160 8 160 34 Q 186 46 170 70 Q 180 96 156 108 Q 160 130 142 134 C 122 120 78 120 58 134 Q 40 130 44 108 Z',
   bun: 'M56 100 C 46 54 72 26 100 26 C 128 26 154 54 144 100 C 120 110 80 110 56 100 Z',
+  'side-swept-long': 'M52 98 C 38 50 68 22 100 22 C 132 22 162 50 148 98 C 154 130 156 158 148 178 C 130 190 70 190 52 178 C 44 158 46 130 52 98 Z',
+  'bob-bangs': 'M54 98 C 42 52 70 24 100 24 C 130 24 158 52 146 98 C 150 112 150 128 142 138 C 126 146 74 146 58 138 C 50 128 50 112 54 98 Z',
+  'twin-buns': 'M56 100 C 46 54 72 26 100 26 C 128 26 154 54 144 100 C 120 110 80 110 56 100 Z',
+  'side-ponytail': 'M56 100 C 46 54 72 26 100 26 C 128 26 154 54 144 100 C 120 110 80 110 56 100 Z',
+  braids: 'M56 100 C 46 54 72 26 100 26 C 128 26 154 54 144 100 C 120 110 80 110 56 100 Z',
+  'spiky-tufts': 'M56 100 C 48 56 72 28 100 28 C 128 28 152 56 144 100 C 120 108 80 108 56 100 Z',
+  'wavy-messy': 'M54 100 C 44 54 70 26 100 26 C 130 26 156 54 146 100 C 120 110 80 110 54 100 Z',
   'man-buzz': '',
   'man-short': 'M56 100 C 48 56 72 30 100 30 C 128 30 152 56 144 100 C 120 108 80 108 56 100 Z',
   'man-quiff': 'M56 100 C 48 56 72 30 100 30 C 128 30 152 56 144 100 C 120 108 80 108 56 100 Z',
@@ -29,6 +36,9 @@ const FRONT: Record<string, Front> = {
   curlyBulky: { paths: ['M54 88 C 46 48 72 22 100 22 C 130 22 154 48 146 88 Q 136 66 126 68 Q 120 48 104 54 Q 96 40 82 52 Q 66 46 66 68 Q 56 64 54 88 Z'], hi: 'M72 40 C 84 28 106 26 126 34 C 106 34 90 36 72 40 Z' },
   bun: { paths: ['M57 88 C 55 52 78 32 100 32 C 124 32 145 52 143 88 C 134 66 118 54 100 54 C 82 54 66 66 57 88 Z'], hi: 'M72 52 C 84 42 104 40 124 48 C 104 46 88 48 72 52 Z' },
   buzz: { paths: ['M58 90 C 55 54 76 36 100 36 C 124 36 145 54 142 90 C 138 72 126 62 100 60 C 74 62 62 72 58 90 Z'], hi: 'M78 46 C 88 40 108 40 120 46 C 106 44 90 44 78 46 Z' },
+  swept: { paths: ['M57 100 C 50 54 72 28 100 28 C 130 28 150 54 143 104 C 142 114 142 124 146 134 C 136 124 134 106 128 90 C 122 72 108 62 90 64 C 76 66 64 82 62 100 C 60 100 58 102 57 100 Z'], hi: 'M70 46 C 82 36 104 33 124 40 C 104 40 86 44 70 46 Z' },
+  bangs: { paths: ['M57 92 C 53 52 76 31 100 31 C 128 31 149 52 143 92 C 142 82 140 76 136 72 C 120 80 80 80 64 72 C 60 76 58 82 57 92 Z'], hi: 'M72 46 C 84 38 104 35 122 41 C 104 41 88 44 72 46 Z' },
+  messy: { paths: ['M57 90 C 52 54 70 30 100 30 C 130 30 148 54 143 90 C 140 76 134 68 126 66 C 124 76 114 70 108 62 C 102 72 92 68 86 62 C 80 70 70 74 66 68 C 60 72 58 80 57 90 Z'], hi: 'M76 44 C 86 36 106 34 122 40 C 106 40 90 42 76 44 Z' },
   manShort: { paths: ['M57 92 C 51 50 74 28 102 28 C 130 28 149 50 143 92 C 140 72 132 60 118 56 C 100 62 84 58 70 64 C 62 72 59 84 57 92 Z'], hi: 'M72 46 C 84 34 106 30 124 38 C 104 36 88 40 72 46 Z' },
   manQuiff: { paths: ['M57 92 C 48 52 62 24 94 18 C 124 14 150 38 143 92 C 140 72 132 60 118 54 C 100 46 82 50 70 62 C 62 72 59 84 57 92 Z'], hi: 'M70 40 C 80 26 100 20 122 26 C 102 26 84 32 70 40 Z' },
   manCurly: { paths: ['M57 90 C 52 56 62 34 82 30 Q 90 18 106 24 Q 124 18 130 34 C 148 42 148 70 143 90 Q 134 70 126 70 Q 118 58 100 60 Q 82 58 74 70 Q 64 72 57 90 Z'], hi: 'M78 38 C 88 30 106 28 122 34 C 106 34 90 36 78 38 Z' },
@@ -36,16 +46,25 @@ const FRONT: Record<string, Front> = {
 const FRONT_OF: Record<string, string> = {
   'straight-short': 'fringe', 'straight-medium': 'fringe', 'straight-long': 'curtain', 'straight-sleek': 'sleek',
   'curly-short': 'curly', 'curly-medium': 'curly', 'curly-long': 'curly', 'curly-bulky': 'curlyBulky', bun: 'bun',
+  'side-swept-long': 'swept', 'bob-bangs': 'bangs', 'twin-buns': 'bun', 'side-ponytail': 'fringe', braids: 'sleek', 'spiky-tufts': 'fringe', 'wavy-messy': 'messy',
   'man-buzz': 'buzz', 'man-short': 'manShort', 'man-quiff': 'manQuiff', 'man-curly': 'manCurly',
 }
 
-const BROWS: Record<AvatarConfig['face'], [string, string]> = {
-  happy: ['M70 88 C 75 83 85 82 92 86', 'M108 86 C 115 82 125 83 130 88'],
-  calm: ['M71 88 C 77 85 86 85 92 87', 'M108 87 C 114 85 123 85 129 88'],
-  wink: ['M70 88 C 75 83 85 82 92 86', 'M108 83 C 115 79 125 80 130 85'],
-  laugh: ['M70 86 C 75 81 85 80 92 84', 'M108 84 C 115 80 125 81 130 86'],
-  surprised: ['M70 82 C 75 77 85 76 92 80', 'M108 80 C 115 76 125 77 130 82'],
-  cool: ['M70 89 C 76 87 86 87 92 89', 'M108 89 C 114 87 124 87 130 89'],
+// Piezas extra detrás de la cabeza (moños, coleta, mechones).
+const EXTRA: Record<string, string[]> = {
+  'twin-buns': ['M66 20 C 76 20 82 28 82 35 C 82 43 75 48 66 48 C 57 48 50 43 50 35 C 50 28 56 20 66 20 Z', 'M134 20 C 124 20 118 28 118 35 C 118 43 125 48 134 48 C 143 48 150 43 150 35 C 150 28 144 20 134 20 Z'],
+  'side-ponytail': ['M138 54 C 162 48 180 70 177 102 C 175 126 169 142 160 158 C 158 144 156 124 150 108 C 146 92 142 74 136 66 Z'],
+  'spiky-tufts': ['M62 64 C 48 56 36 44 30 26 C 46 28 62 38 74 52 Z', 'M138 64 C 152 56 164 44 170 26 C 154 28 138 38 126 52 Z'],
+}
+const BRAID_Y = [[126, 9, 10], [142, 8.5, 10], [158, 8, 10], [173, 6, 8]]
+
+const BROW_PATHS: Record<AvatarConfig['brows'], [string, string]> = {
+  arched: ['M70 88 C 75 83 85 82 92 86', 'M108 86 C 115 82 125 83 130 88'],
+  flat: ['M71 87 C 77 85 86 85 92 87', 'M108 87 C 114 85 123 85 129 87'],
+  raised: ['M70 82 C 75 77 85 76 92 80', 'M108 80 C 115 76 125 77 130 82'],
+  angry: ['M70 82 C 76 84 85 87 92 90', 'M108 90 C 115 87 124 84 130 82'],
+  worried: ['M70 90 C 76 88 85 84 92 80', 'M108 80 C 115 84 124 88 130 90'],
+  'one-raised': ['M70 88 C 76 86 86 86 92 88', 'M108 82 C 115 77 125 78 130 83'],
 }
 
 type Props = { config: AvatarConfig; className?: string; /** miniatura de un selector: sin ids de capa y con otro encuadre */ thumb?: boolean; view?: string }
@@ -53,13 +72,13 @@ type Props = { config: AvatarConfig; className?: string; /** miniatura de un sel
 /** Dibujo SVG del avatar. Todo son curvas Bézier y los colores salen de variables CSS (ver avatarVars). */
 export default function Avatar({ config, className, thumb, view = '0 0 200 200' }: Props) {
   const clip = 'av-' + useId().replace(/[^a-zA-Z0-9]/g, '')
-  const { gender, hair, face, outfit, accessories } = config
+  const { gender, hair, eyes, brows, mouth, outfit, accessories } = config
   const has = (id: string) => (accessories as string[]).includes(id)
   const man = gender === 'man'
   const lid = (n: string) => (thumb ? undefined : `layer-${n}`)
   const R = thumb ? 150 : 100
   const front = FRONT[FRONT_OF[hair] ?? 'fringe']
-  const [browL, browR] = BROWS[face]
+  const [browL, browR] = BROW_PATHS[brows]
   const browW = man ? 4.4 : 3.2
   const back = BACK[hair] ?? ''
 
@@ -75,6 +94,8 @@ export default function Avatar({ config, className, thumb, view = '0 0 200 200' 
         </g>
 
         <g id={lid('back-hair')}>
+          {(EXTRA[hair] ?? []).map((d) => <path key={d} className="av-hair" d={d} />)}
+          {hair === 'braids' && [1, -1].map((sg) => BRAID_Y.map(([cy, rx, ry]) => <ellipse key={`${sg}${cy}`} className="av-hair" cx={sg === 1 ? 60 : 140} cy={cy} rx={rx} ry={ry} />))}
           {back && <path className="av-hair" d={back} />}
           {hair === 'bun' && <>
             <path className="av-hair" d="M100 6 C 115 6 126 17 126 30 C 126 39 119 44 110 44 C 104 46 96 46 90 44 C 81 42 74 38 74 30 C 74 17 85 6 100 6 Z" />
@@ -133,37 +154,57 @@ export default function Avatar({ config, className, thumb, view = '0 0 200 200' 
           <path className="avs-skin-sh" strokeWidth="2.4" d="M101 104 C 104 110 104 113 100 114 C 98.5 114.4 97.5 113.8 97 113" />
           <path className="avs-hair" strokeWidth={browW} d={browL} />
           <path className="avs-hair" strokeWidth={browW} d={browR} />
-          {face === 'happy' && <>
+          {eyes === 'dot' && <>
             <ellipse className="av-ink" cx="82" cy="98" rx="4" ry="5" /><ellipse className="av-ink" cx="118" cy="98" rx="4" ry="5" />
             <circle className="av-white" cx="83.6" cy="96.2" r="1.5" /><circle className="av-white" cx="119.6" cy="96.2" r="1.5" />
+          </>}
+          {eyes === 'happy' && <>
+            <path className="avs-ink" strokeWidth="3" d="M75 100 C 79 93 87 93 91 100" /><path className="avs-ink" strokeWidth="3" d="M109 100 C 113 93 121 93 125 100" />
+          </>}
+          {eyes === 'wink' && <>
+            <ellipse className="av-ink" cx="82" cy="98" rx="4" ry="5" /><circle className="av-white" cx="83.6" cy="96.2" r="1.5" />
+            <path className="avs-ink" strokeWidth="3" d="M111 99 C 115 94 122 94 126 99" />
+          </>}
+          {eyes === 'closed' && <>
+            <path className="avs-ink" strokeWidth="3" d="M76 98 C 80 102 87 102 90 98" /><path className="avs-ink" strokeWidth="3" d="M110 98 C 114 102 121 102 124 98" />
+          </>}
+          {eyes === 'wide' && <>
+            <circle className="av-eyewide" cx="82" cy="98" r="7.5" /><circle className="av-eyewide" cx="118" cy="98" r="7.5" />
+            <circle className="av-ink" cx="82" cy="98.5" r="3.6" /><circle className="av-ink" cx="118" cy="98.5" r="3.6" />
+            <circle className="av-white" cx="83.4" cy="97" r="1.2" /><circle className="av-white" cx="119.4" cy="97" r="1.2" />
+          </>}
+          {eyes === 'star' && <>
+            <path className="av-accent" d="M82 90 Q 84 95 90 96 Q 85 99 86 106 Q 82 102 78 106 Q 79 99 74 96 Q 80 95 82 90 Z" />
+            <path className="av-accent" d="M118 90 Q 120 95 126 96 Q 121 99 122 106 Q 118 102 114 106 Q 115 99 110 96 Q 116 95 118 90 Z" />
+          </>}
+          {eyes === 'cross' && <>
+            <path className="avs-ink" strokeWidth="3" d="M77 93 C 80 96 84 100 87 103" /><path className="avs-ink" strokeWidth="3" d="M87 93 C 84 96 80 100 77 103" />
+            <path className="avs-ink" strokeWidth="3" d="M113 93 C 116 96 120 100 123 103" /><path className="avs-ink" strokeWidth="3" d="M123 93 C 120 96 116 100 113 103" />
+          </>}
+          {mouth === 'smile' && <path className="avs-ink" strokeWidth="3" d="M91 126 C 96 131 104 131 109 126" />}
+          {mouth === 'open' && <>
             <path className="av-ink" d="M87 124 C 93 137 107 137 113 124 C 107 128 93 128 87 124 Z" />
             <path className="av-blush" opacity=".9" d="M94 131 C 98 135 102 135 106 131 C 102 130 98 130 94 131 Z" />
           </>}
-          {face === 'calm' && <>
-            <path className="avs-ink" strokeWidth="3" d="M76 99 C 80 94 87 94 90 99" /><path className="avs-ink" strokeWidth="3" d="M110 99 C 114 94 121 94 125 99" />
-            <path className="avs-ink" strokeWidth="3" d="M91 126 C 96 131 104 131 109 126" />
+          {mouth === 'grin' && <>
+            <path className="av-ink" d="M86 123 C 92 137 108 137 114 123 C 108 126 92 126 86 123 Z" />
+            <path className="av-white" d="M89 124.5 C 95 127 105 127 111 124.5 C 110 128 107 130 104 130.5 C 100 131.2 100 131.2 96 130.5 C 93 130 90 128 89 124.5 Z" />
           </>}
-          {face === 'wink' && <>
-            <ellipse className="av-ink" cx="82" cy="98" rx="4" ry="5" /><circle className="av-white" cx="83.6" cy="96.2" r="1.5" />
-            <path className="avs-ink" strokeWidth="3" d="M111 99 C 115 94 122 94 126 99" />
-            <path className="avs-ink" strokeWidth="3" d="M90 126 C 98 133 108 132 112 123" />
-          </>}
-          {face === 'laugh' && <>
-            <path className="avs-ink" strokeWidth="3" d="M75 100 C 79 93 87 93 91 100" /><path className="avs-ink" strokeWidth="3" d="M109 100 C 113 93 121 93 125 100" />
+          {mouth === 'laugh' && <>
             <path className="av-ink" d="M82 121 C 88 144 112 144 118 121 C 110 126 90 126 82 121 Z" />
             <path className="av-blush" opacity=".9" d="M91 136 C 96 142 104 142 109 136 C 104 133 96 133 91 136 Z" />
           </>}
-          {face === 'surprised' && <>
-            <ellipse className="av-ink" cx="82" cy="98" rx="4.6" ry="6" /><ellipse className="av-ink" cx="118" cy="98" rx="4.6" ry="6" />
-            <circle className="av-white" cx="83.8" cy="95.6" r="1.7" /><circle className="av-white" cx="119.8" cy="95.6" r="1.7" />
+          {mouth === 'o' && <>
             <ellipse className="av-ink" cx="100" cy="130" rx="5.5" ry="7" />
             <ellipse className="av-blush" opacity=".8" cx="100" cy="133" rx="3" ry="2.6" />
           </>}
-          {face === 'cool' && <>
-            <ellipse className="av-ink" cx="82" cy="99" rx="4.2" ry="3.2" /><ellipse className="av-ink" cx="118" cy="99" rx="4.2" ry="3.2" />
-            <path className="avs-ink" strokeWidth="2.8" d="M76 96 C 80 94 86 94 89 96" /><path className="avs-ink" strokeWidth="2.8" d="M111 96 C 114 94 120 94 124 96" />
-            <path className="avs-ink" strokeWidth="3" d="M91 127 C 98 130 106 129 111 124" />
+          {mouth === 'tongue' && <>
+            <path className="av-blush" opacity=".95" d="M95 128 C 95 141 105 141 105 128 Z" />
+            <path className="avs-ink" strokeWidth="3" d="M89 125 C 95 131 105 131 111 125" />
           </>}
+          {mouth === 'flat' && <path className="avs-ink" strokeWidth="3" d="M92 128 C 97 128.6 103 128.6 108 128" />}
+          {mouth === 'frown' && <path className="avs-ink" strokeWidth="3" d="M91 131 C 96 125 104 125 109 131" />}
+          {mouth === 'smirk' && <path className="avs-ink" strokeWidth="3" d="M91 127 C 98 130 106 129 111 124" />}
         </g>
 
         <g id={lid('front-hair')}>
