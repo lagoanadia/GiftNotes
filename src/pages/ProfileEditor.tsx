@@ -5,7 +5,7 @@ import { THEMES, themeOf, useDark } from '../theme'
 import Icon, { type IconName } from '../components/Icon'
 import { ACCENTS, BACKGROUNDS, BROWS, EYES, GENDERS, HAIR_COLORS, MOUTHS, OUTFITS, OUTFIT_COLORS, SKINS, accessoriesFor, fitGender, hairFor, normalizeAvatar, toggleAccessory } from '../avatar'
 
-type Props = { avatar?: AvatarConfig; onChange: (a: AvatarConfig) => void; username?: string; onRename?: () => void; theme?: string; onTheme?: (t: string) => void; onPassword?: () => void }
+type Props = { avatar?: AvatarConfig; onChange: (a: AvatarConfig) => void; username?: string; onRename?: () => void; theme?: string; onTheme?: (t: string) => void; onPassword?: () => void; onDelete?: () => void }
 type Tab = 'body' | 'hair' | 'face' | 'outfit' | 'accessories'
 type Choice = { id: string; label: string; c?: string; base?: string }
 
@@ -39,7 +39,7 @@ function Thumbs({ label, items, view, isOn, onPick }: { label: string; items: { 
 }
 
 /** Pantalla "Profile": avatar en vivo + editor visual (sin textos). Se guarda junto al resto del admin (Ctrl+S). */
-export default function ProfileEditor({ avatar, onChange, username, onRename, theme, onTheme, onPassword }: Props) {
+export default function ProfileEditor({ avatar, onChange, username, onRename, theme, onTheme, onPassword, onDelete }: Props) {
   const a = normalizeAvatar(avatar)
   const [tab, setTab] = useState<Tab>('body')
   const set = (patch: Partial<AvatarConfig>) => onChange({ ...a, ...patch })
@@ -96,6 +96,7 @@ export default function ProfileEditor({ avatar, onChange, username, onRename, th
             <button type="button" role="switch" aria-checked={dark} aria-labelledby="dk" className="switch" onClick={() => setDark(!dark)}><i /></button>
           </div>
           {onPassword && <button type="button" className="set-row set-btn" onClick={onPassword}>Cambiar contraseña <Icon name="pencil" size={14} /></button>}
+          {onDelete && <button type="button" className="set-row set-btn set-danger" onClick={onDelete}>Borrar cuenta</button>}
           <div className="set-theme">
             <span>Tema <em aria-hidden="true">{cur.emoji}</em></span>
             <div role="radiogroup" aria-label="Tema de color" className="theme-sw">

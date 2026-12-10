@@ -816,3 +816,5 @@ html.dark .social-layout i[style] { filter: invert(1) hue-rotate(180deg); }
 .mac-hero { padding-top: 44px !important; }
 .admin-desk .book { padding-top: 40px !important; }
 html.dark .social-main::before { filter: invert(1) hue-rotate(180deg); }
+.set-danger { color: #d93a3a; }
+.set-danger:hover { background: #fdeaea; }

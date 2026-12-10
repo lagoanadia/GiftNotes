@@ -120,3 +120,26 @@ export async function renameUser(oldU: string, newU: string) {
     for (const o of others) await movePrefix(`social/${mirror}/${o}/${oldU}/`, `social/${mirror}/${o}/${newU}/`)
   }
 }
+
+async function delPrefix(prefix: string) {
+  for (;;) {
+    const { blobs } = await list({ prefix, limit: 1000 })
+    if (!blobs.length) return
+    await del(blobs.map((b) => b.url))
+  }
+}
+
+/** Removes an account with its wishlist, gifts, photos and friendships (both sides). */
+export async function deleteUser(u: string) {
+  for (const kind of ['friends', 'req', 'out']) {
+    const mine = `social/${kind}/${u}/`
+    const { blobs } = await list({ prefix: mine })
+    const others = [...new Set(blobs.map((b) => b.pathname.slice(mine.length).split('/')[0]))]
+    const mirror = kind === 'friends' ? 'friends' : kind === 'req' ? 'out' : 'req'
+    for (const o of others) await delPrefix(`social/${mirror}/${o}/${u}/`)
+    await delPrefix(mine)
+  }
+  await delPrefix(`users/${u}/`)
+  await delPrefix(`images/${u}/`)
+  await delPrefix(`accounts/${u}/`)
+}

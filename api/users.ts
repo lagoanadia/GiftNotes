@@ -1,5 +1,5 @@
 import { put } from '@vercel/blob'
-import { USER_RE, accountExists, authUser, cleanUser, createAccount, dataPrefix, getOwner, makeToken, renameUser, checkPassword, setPassword } from './_lib.js'
+import { USER_RE, accountExists, authUser, cleanUser, createAccount, dataPrefix, getOwner, makeToken, renameUser, checkPassword, setPassword, deleteUser } from './_lib.js'
 
 /** GET ?check=name -> { exists, valid } */
 export async function GET(request: Request) {
@@ -12,6 +12,7 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   const body = await request.json().catch(() => null)
   if (body?.action === 'password') return changePassword(request, String(body?.old ?? ''), String(body?.password ?? ''))
+  if (body?.action === 'delete') return removeMe(request, String(body?.password ?? ''))
   if (body?.action === 'rename') return rename(request, cleanUser(body?.to))
   const u = cleanUser(body?.username)
   const pw = String(body?.password ?? '')
@@ -41,5 +42,14 @@ async function changePassword(request: Request, old: string, pw: string) {
   if (!(await checkPassword(me, old))) return new Response('Contraseña actual incorrecta', { status: 401 })
   if (pw.length < 4) return new Response('Mínimo 4 caracteres', { status: 400 })
   await setPassword(me, pw)
+  return new Response(null, { status: 204 })
+}
+
+async function removeMe(request: Request, pw: string) {
+  const me = await authUser(request)
+  if (!me) return new Response('Inicia sesión', { status: 401 })
+  if (me === await getOwner()) return new Response('La cuenta principal no se puede borrar', { status: 403 })
+  if (!(await checkPassword(me, pw))) return new Response('Contraseña incorrecta', { status: 401 })
+  await deleteUser(me)
   return new Response(null, { status: 204 })
 }

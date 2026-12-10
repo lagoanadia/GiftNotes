@@ -190,6 +190,15 @@ export default function AdminPage({ onSaved }: Props) {
       : i === to ? { ...c, products: [...c.products, p] } : c) })
   }
 
+  async function deleteMe() {
+    if (!(await askConfirm('¿Borrar tu cuenta?', { text: 'Se borrarán tu wishlist, tus regalos y tus amigos. No se puede deshacer.', ok: 'Continuar' }))) return
+    const pw = await askText('Escribe tu contraseña para confirmar', { secret: true, ok: 'Borrar cuenta' })
+    if (!pw) return
+    const r = await fetch('/api/users', { method: 'POST', headers: { 'Content-Type': 'application/json', ...authHeaders() }, body: JSON.stringify({ action: 'delete', password: pw }) })
+    if (r.ok) { setSession(null); navigate('/registro'); return }
+    await askConfirm(await r.text() || 'No se pudo borrar', { ok: 'Vale', danger: false })
+  }
+
   async function changePw() {
     const old = await askText('Contraseña actual', { secret: true, ok: 'Siguiente' })
     if (!old) return
@@ -250,7 +259,7 @@ export default function AdminPage({ onSaved }: Props) {
         </nav>
 
         {view === 'profile' ? (
-          <ProfileEditor avatar={d.avatar} onChange={(avatar) => update({ ...d, avatar })} username={session.username} onRename={() => void renameMe()} theme={d.theme} onTheme={(theme) => update({ ...d, theme })} onPassword={() => void changePw()} />
+          <ProfileEditor avatar={d.avatar} onChange={(avatar) => update({ ...d, avatar })} username={session.username} onRename={() => void renameMe()} theme={d.theme} onTheme={(theme) => update({ ...d, theme })} onPassword={() => void changePw()} onDelete={() => void deleteMe()} />
         ) : view === 'all' ? (
           <section className="block" aria-labelledby="h-all">
             <h1 id="h-all" className="title"><Icon name="gift" size={28} /> Regalos</h1>
