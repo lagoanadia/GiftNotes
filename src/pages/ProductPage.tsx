@@ -15,7 +15,7 @@ export default function ProductPage({ data, category, product, gifts, onGifted }
       <Link to={`/c/${category.id}`} className="back">‹ {category.name}</Link>
       <figure className={`polaroid big${gifted ? ' is-gifted' : ''}`}>
         <span className="clip" aria-hidden="true" />
-        <Photo src={product.image} alt={product.imageAlt} />
+        <Photo src={product.image} alt={product.imageAlt || product.name} />
         {gifted && <span className="stamp" aria-hidden="true">Regalado</span>}
       </figure>
       <ProductDetail product={product} gifted={gifted} onGifted={onGifted} />
