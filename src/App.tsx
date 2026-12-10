@@ -1,3 +1,4 @@
+import { useTheme } from './theme'
 import { usePath } from './router'
 import { useWishlist } from './useWishlist'
 import { setViewing } from './auth'
@@ -30,6 +31,7 @@ function PublicWishlist({ path }: { path: string }) {
   const { user, rest, base } = parse(path)
   const { data, gifts, setGifts, owner, notFound } = useWishlist(user)
   setViewing(owner || user)
+  useTheme(data?.theme)
 
   if (notFound) return <div className="auth-bg"><main className="auth"><p className="auth-logo">🔍</p><h1>No existe @{user}</h1><p className="auth-alt"><a href="/">Volver</a></p></main></div>
   if (!data) return <div className="loading" role="status">Abriendo la wishlist…</div>

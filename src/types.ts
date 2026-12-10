@@ -56,7 +56,7 @@ export type AvatarConfig = {
   accent: string
 }
 
-export type Wishlist = { subtitle: string; title: string; intro: string; categories: Category[]; avatar?: AvatarConfig }
+export type Wishlist = { subtitle: string; title: string; intro: string; categories: Category[]; avatar?: AvatarConfig; theme?: string }
 
 /** Public view: productId -> true. Admin view: productId -> giver name. */
 export type Gifts = Record<string, true | string>

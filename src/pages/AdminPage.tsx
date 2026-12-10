@@ -7,6 +7,7 @@ import AutoTextarea from '../components/AutoTextarea'
 import ItemsEditor from '../components/ItemsEditor'
 import Icon from '../components/Icon'
 import ProfileEditor from './ProfileEditor'
+import { useTheme } from '../theme'
 import SocialSidebar from '../components/SocialSidebar'
 import { fetchWishlist } from '../useWishlist'
 import { authHeaders, setSession, useSession } from '../auth'
@@ -79,6 +80,7 @@ export default function AdminPage({ onSaved }: Props) {
     })()
   }, [session?.username]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  useTheme(draft?.theme)
   if (!authed || !draft || !session) return <div className="loading" role="status">Abriendo tu panel…</div>
 
   const d = draft
@@ -186,6 +188,20 @@ export default function AdminPage({ onSaved }: Props) {
       : i === to ? { ...c, products: [...c.products, p] } : c) })
   }
 
+  async function changePw() {
+    const old = await askText('Contraseña actual', { secret: true, ok: 'Siguiente' })
+    if (!old) return
+    let msg = 'Nueva contraseña'
+    for (;;) {
+      const pw = await askText(msg, { secret: true, ok: 'Cambiar', placeholder: 'Mínimo 4 caracteres' })
+      if (!pw) return
+      const r = await fetch('/api/users', { method: 'POST', headers: { 'Content-Type': 'application/json', ...authHeaders() }, body: JSON.stringify({ action: 'password', old, password: pw }) })
+      if (r.ok) { setStatus('Contraseña cambiada'); return }
+      if (r.status === 401) { await askConfirm('La contraseña actual no es correcta', { ok: 'Vale', danger: false }); return }
+      msg = await r.text() || 'No se pudo cambiar'
+    }
+  }
+
   async function renameMe() {
     if (dirty && !(await askConfirm('Tienes cambios sin guardar', { text: 'Guárdalos antes de cambiar el usuario.', ok: 'Seguir igualmente' }))) return
     let msg = ''
@@ -215,7 +231,7 @@ export default function AdminPage({ onSaved }: Props) {
     <div className="desk admin-desk">
       <main className="book admin" id="contenido">
         <header className="admin-head">
-          <p className="eyebrow">/admin · editando</p>
+          <span />
           <span className="save-wrap">
             <button className={`save-ico${dirty ? ' dirty' : ''}`} onClick={save} disabled={busy || !dirty}
               aria-label={dirty ? 'Guardar cambios (Ctrl+S)' : 'Todo guardado'} title={dirty ? 'Guardar (Ctrl+S)' : 'Guardado'}>
@@ -234,7 +250,7 @@ export default function AdminPage({ onSaved }: Props) {
         </nav>
 
         {view === 'profile' ? (
-          <ProfileEditor avatar={d.avatar} onChange={(avatar) => update({ ...d, avatar })} username={session.username} onRename={() => void renameMe()} />
+          <ProfileEditor avatar={d.avatar} onChange={(avatar) => update({ ...d, avatar })} username={session.username} onRename={() => void renameMe()} theme={d.theme} onTheme={(theme) => update({ ...d, theme })} onPassword={() => void changePw()} />
         ) : view === 'all' ? (
           <section className="block" aria-labelledby="h-all">
             <h1 id="h-all" className="title"><Icon name="gift" size={28} /> Regalos</h1>

@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import type { AvatarConfig } from '../types'
 import Avatar from '../components/Avatar'
+import { THEMES, themeOf, useDark } from '../theme'
 import Icon, { type IconName } from '../components/Icon'
 import { ACCENTS, BACKGROUNDS, BROWS, EYES, GENDERS, HAIR_COLORS, MOUTHS, OUTFITS, OUTFIT_COLORS, SKINS, accessoriesFor, fitGender, hairFor, normalizeAvatar, toggleAccessory } from '../avatar'
 
-type Props = { avatar?: AvatarConfig; onChange: (a: AvatarConfig) => void; username?: string; onRename?: () => void }
+type Props = { avatar?: AvatarConfig; onChange: (a: AvatarConfig) => void; username?: string; onRename?: () => void; theme?: string; onTheme?: (t: string) => void; onPassword?: () => void }
 type Tab = 'body' | 'hair' | 'face' | 'outfit' | 'accessories'
 type Choice = { id: string; label: string; c?: string; base?: string }
 
@@ -38,10 +39,12 @@ function Thumbs({ label, items, view, isOn, onPick }: { label: string; items: { 
 }
 
 /** Pantalla "Profile": avatar en vivo + editor visual (sin textos). Se guarda junto al resto del admin (Ctrl+S). */
-export default function ProfileEditor({ avatar, onChange, username, onRename }: Props) {
+export default function ProfileEditor({ avatar, onChange, username, onRename, theme, onTheme, onPassword }: Props) {
   const a = normalizeAvatar(avatar)
   const [tab, setTab] = useState<Tab>('body')
   const set = (patch: Partial<AvatarConfig>) => onChange({ ...a, ...patch })
+  const [dark, setDark] = useDark()
+  const cur = themeOf(theme)
   const t = TABS.find((x) => x.id === tab) ?? TABS[0]
 
   return (
@@ -86,6 +89,23 @@ export default function ProfileEditor({ avatar, onChange, username, onRename }: 
             </>}
           </div>
         </div>
+        {onTheme && <aside className="settings" aria-labelledby="h-set">
+          <h2 id="h-set">Ajustes</h2>
+          <div className="set-row">
+            <span id="dk">Modo oscuro</span>
+            <button type="button" role="switch" aria-checked={dark} aria-labelledby="dk" className="switch" onClick={() => setDark(!dark)}><i /></button>
+          </div>
+          {onPassword && <button type="button" className="set-row set-btn" onClick={onPassword}>Cambiar contraseña <Icon name="pencil" size={14} /></button>}
+          <div className="set-theme">
+            <span>Tema <em aria-hidden="true">{cur.emoji}</em></span>
+            <div role="radiogroup" aria-label="Tema de color" className="theme-sw">
+              {THEMES.map((x) => (
+                <button key={x.id} type="button" role="radio" aria-checked={cur.id === x.id} aria-label={x.label} title={x.label} style={{ background: x.swatch }} onClick={() => onTheme(x.id)} />
+              ))}
+            </div>
+            <p>Tus amigos ven tu wishlist con este tema.</p>
+          </div>
+        </aside>}
       </div>
     </section>
   )

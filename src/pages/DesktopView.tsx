@@ -9,7 +9,7 @@ import { groupBySection } from '../sections'
 
 type Props = { data: Wishlist; gifts: Gifts; catId?: string; productId?: string; onGifted: (id: string) => void; base?: string }
 
-const DOT: Record<string, string> = { rosa: '#fdf0c2', amarillo: '#f9e19a', verde: '#f2cf6b', azul: '#e3b23c' }
+const DOT: Record<string, string> = { rosa: 'var(--rosa)', amarillo: 'var(--amarillo)', verde: 'var(--verde)', azul: 'var(--azul)' }
 
 type CardsProps = { cat: Category; gifts: Gifts; from: string; base: string }
 

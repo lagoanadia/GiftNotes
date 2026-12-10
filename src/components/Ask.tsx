@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 
-type Req = { title: string; text?: string; input?: string; placeholder?: string; ok?: string; danger?: boolean; resolve: (v: string | null) => void }
+type Req = { secret?: boolean; title: string; text?: string; input?: string; placeholder?: string; ok?: string; danger?: boolean; resolve: (v: string | null) => void }
 let open: ((r: Req) => void) | null = null
 
 /** Styled replacement for prompt(): resolves to the text, or null if cancelled. */
-export function askText(title: string, opts: { placeholder?: string; ok?: string; value?: string } = {}) {
-  return new Promise<string | null>((resolve) => open?.({ title, input: opts.value ?? '', placeholder: opts.placeholder, ok: opts.ok ?? 'Crear', resolve }))
+export function askText(title: string, opts: { placeholder?: string; ok?: string; value?: string; secret?: boolean } = {}) {
+  return new Promise<string | null>((resolve) => open?.({ secret: opts.secret, title, input: opts.value ?? '', placeholder: opts.placeholder, ok: opts.ok ?? 'Crear', resolve }))
 }
 /** Styled replacement for confirm(). */
 export function askConfirm(title: string, opts: { text?: string; ok?: string; danger?: boolean } = {}) {
@@ -31,7 +31,7 @@ export function AskHost() {
         <form method="dialog" onSubmit={(e) => { e.preventDefault(); if (isInput && !val.trim()) return; done(isInput ? val.trim() : 'ok') }}>
           <h2 id="ask-t">{req.title}</h2>
           {req.text && <p>{req.text}</p>}
-          {isInput && <input autoFocus className="ask-in" value={val} placeholder={req.placeholder} onChange={(e) => setVal(e.target.value)} aria-labelledby="ask-t" />}
+          {isInput && <input autoFocus type={req.secret ? 'password' : 'text'} className="ask-in" value={val} placeholder={req.placeholder} onChange={(e) => setVal(e.target.value)} aria-labelledby="ask-t" />}
           <div className="ask-btns">
             <button type="button" className="ask-cancel" onClick={() => done(null)}>Cancelar</button>
             <button type="submit" className={`ask-ok${req.danger ? ' danger' : ''}`} disabled={isInput && !val.trim()} autoFocus={!isInput}>{req.ok}</button>

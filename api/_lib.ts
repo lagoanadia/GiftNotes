@@ -37,15 +37,35 @@ export async function createAccount(u: string, password: string) {
   })
 }
 
-export async function checkPassword(u: string, password: string) {
-  if (u === await getOwner()) return !!process.env.ADMIN_PASSWORD && password === process.env.ADMIN_PASSWORD
-  const { blobs } = await list({ prefix: accountPrefix(u) })
-  blobs.sort((a, b) => +new Date(a.uploadedAt) - +new Date(b.uploadedAt)) // first account wins
-  if (!blobs[0]) return false
-  const acc = await (await fetch(blobs[0].url, { cache: 'no-store' })).json() as { salt: string; hash: string }
+const OWNER_PW = 'config/ownerpw-'
+
+function hashOk(acc: { salt: string; hash: string }, password: string) {
   const got = scryptSync(password, acc.salt, 32)
   const want = Buffer.from(acc.hash, 'hex')
   return got.length === want.length && timingSafeEqual(got, want)
+}
+
+export async function checkPassword(u: string, password: string) {
+  if (u === await getOwner()) {
+    const { blobs } = await list({ prefix: OWNER_PW })
+    blobs.sort((a, b) => +new Date(b.uploadedAt) - +new Date(a.uploadedAt)) // newest wins
+    if (blobs[0]) return hashOk(await (await fetch(blobs[0].url, { cache: 'no-store' })).json(), password)
+    return !!process.env.ADMIN_PASSWORD && password === process.env.ADMIN_PASSWORD
+  }
+  const { blobs } = await list({ prefix: accountPrefix(u) })
+  blobs.sort((a, b) => +new Date(a.uploadedAt) - +new Date(b.uploadedAt)) // first account wins
+  if (!blobs[0]) return false
+  return hashOk(await (await fetch(blobs[0].url, { cache: 'no-store' })).json(), password)
+}
+
+/** Replaces the password: the new record is written first, then the old ones are removed. */
+export async function setPassword(u: string, password: string) {
+  const salt = randomBytes(16).toString('hex')
+  const hash = scryptSync(password, salt, 32).toString('hex')
+  const prefix = u === await getOwner() ? OWNER_PW : accountPrefix(u)
+  const { blobs: old } = await list({ prefix })
+  await put(`${prefix}a.json`, JSON.stringify({ username: u, salt, hash, created: Date.now() }), { access: 'public', addRandomSuffix: true, contentType: 'application/json' })
+  if (old.length) await del(old.map((b) => b.url))
 }
 
 export function makeToken(u: string) {
