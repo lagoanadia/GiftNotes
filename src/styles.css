@@ -502,3 +502,16 @@ textarea.line { resize: none; overflow: hidden; min-height: 44px; }
 
 .dnd-add { min-height: 56px; border: 1px dashed #c9c8c4; background: none; color: #9b9a97; font-size: 24px; cursor: pointer; }
 .dnd-add:hover { background: #f1f1ef; }
+
+/* pestañas: arrastrar con 6 puntos, papelera junto al nombre, más aire entre secciones */
+.chip-wrap { display: inline-flex; align-items: center; border-radius: 99px; }
+.chip-wrap .grip { width: 22px; height: 40px; margin-right: 2px; }
+.chip-wrap.dragging { opacity: .4; }
+.chip-wrap.over { box-shadow: -3px 0 0 #f5d97a; }
+.name-row { display: flex; align-items: center; gap: 8px; }
+.name-row .line { flex: 1; min-width: 0; }
+.trash { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border: 0; border-radius: 6px; background: none; color: #eb5757; cursor: pointer; }
+.trash:hover { background: #fdecef; }
+.admin-desk .block + .block { margin-top: 56px; padding-top: 40px; border-top: 1px solid #e3e2de; }
+.admin-desk .swatches { margin: 22px 0 26px; }
+.admin-desk .chips { margin-bottom: 28px; }

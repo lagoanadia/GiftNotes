@@ -44,6 +44,8 @@ export default function AdminPage({ onSaved }: Props) {
   const [peek, setPeek] = useState<{ ci: number; pid: string } | null>(null)
   const [over, setOver] = useState<{ ci: number; pi: number } | null>(null)
   const [view, setView] = useState<'edit' | 'all'>('edit')
+  const [tdrag, setTdrag] = useState<number | null>(null)
+  const [tover, setTover] = useState<number | null>(null)
 
   const saveRef = useRef<() => void>(() => {})
   useEffect(() => {
@@ -149,6 +151,25 @@ export default function AdminPage({ onSaved }: Props) {
     cats[fromCi].products.splice(oldIndex, 1)
     cats[toCi].products.splice(idx, 0, p)
     update({ ...d, categories: cats })
+  }
+
+  function reorderTab(from: number, to: number) {
+    if (from === to || to < 0 || to >= d.categories.length) return
+    const selId = d.categories[sel]?.id
+    const cats = [...d.categories]
+    const [c] = cats.splice(from, 1)
+    cats.splice(to, 0, c)
+    update({ ...d, categories: cats })
+    setSel(Math.max(0, cats.findIndex((x) => x.id === selId)))
+  }
+  function tabMove(e: React.PointerEvent) {
+    if (tdrag === null) return
+    const el = (document.elementFromPoint(e.clientX, e.clientY) as HTMLElement | null)?.closest('[data-ti]') as HTMLElement | null
+    if (el && Number(el.dataset.ti) !== tover) setTover(Number(el.dataset.ti))
+  }
+  function tabEnd() {
+    if (tdrag !== null && tover !== null) reorderTab(tdrag, tover)
+    setTdrag(null); setTover(null)
   }
 
   function moveProduct(fromCat: number, pid: string, toId: string) {
@@ -274,11 +295,19 @@ export default function AdminPage({ onSaved }: Props) {
 
         <section aria-labelledby="h-tabs" className="block">
           <h2 id="h-tabs" className="title sm">Pestañas</h2>
-          <div className="chips" role="tablist" aria-label="Elegir pestaña">
+          <div className="chips" role="tablist" aria-label="Elegir pestaña" onPointerMove={tabMove} onPointerUp={tabEnd} onPointerCancel={() => { setTdrag(null); setTover(null) }}>
             {d.categories.map((c, i) => (
-              <button key={c.id} role="tab" aria-selected={i === sel} className={`chip c-${c.color}`} onClick={() => { setSel(i); setOpenProd(null) }}>
-                {c.name || 'Sin nombre'}
-              </button>
+              <span key={c.id} role="presentation" data-ti={i} className={`chip-wrap${tdrag === i ? ' dragging' : ''}${tdrag !== null && tover === i && tdrag !== i ? ' over' : ''}`}>
+                <button type="button" className="grip" aria-label={`Mover pestaña ${c.name || 'sin nombre'}`}
+                  onPointerDown={(e) => { e.preventDefault(); (e.currentTarget as HTMLElement).releasePointerCapture?.(e.pointerId); setTdrag(i); setTover(i) }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'ArrowLeft') { e.preventDefault(); reorderTab(i, i - 1) }
+                    if (e.key === 'ArrowRight') { e.preventDefault(); reorderTab(i, i + 1) }
+                  }}><svg width="10" height="16" viewBox="0 0 10 16" fill="currentColor" aria-hidden="true"><circle cx="2.5" cy="3" r="1.5"/><circle cx="7.5" cy="3" r="1.5"/><circle cx="2.5" cy="8" r="1.5"/><circle cx="7.5" cy="8" r="1.5"/><circle cx="2.5" cy="13" r="1.5"/><circle cx="7.5" cy="13" r="1.5"/></svg></button>
+                <button role="tab" aria-selected={i === sel} className={`chip c-${c.color}`} onClick={() => { setSel(i); setOpenProd(null) }}>
+                  {c.name || 'Sin nombre'}
+                </button>
+              </span>
             ))}
             <button className="chip add-chip" onClick={addSection}>＋ Nueva</button>
           </div>
@@ -295,17 +324,15 @@ export default function AdminPage({ onSaved }: Props) {
                 ))}
               </fieldset>
               <label className="lb" htmlFor="f-name">Nombre</label>
-              <input id="f-name" className="line serif" value={cat.name} onChange={(e) => setCat({ name: e.target.value })} />
-              <label className="lb" htmlFor="f-desc">¿De qué va?</label>
-              <AutoTextarea id="f-desc" className="line" value={cat.description} onChange={(e) => setCat({ description: e.target.value })} />
-              <div className="row-actions">
-                <button className="mini-btn" disabled={sel === 0} onClick={() => { update({ ...d, categories: move(d.categories, sel, -1) }); setSel(sel - 1) }}>↑ Subir</button>
-                <button className="mini-btn" disabled={sel === d.categories.length - 1} onClick={() => { update({ ...d, categories: move(d.categories, sel, 1) }); setSel(sel + 1) }}>↓ Bajar</button>
-                <button className="mini-btn danger" onClick={() => {
+              <div className="name-row">
+                <input id="f-name" className="line serif" value={cat.name} onChange={(e) => setCat({ name: e.target.value })} />
+                <button type="button" className="trash" aria-label={`Borrar la pestaña ${cat.name}`} title="Borrar pestaña" onClick={() => {
                   if (!confirm(`¿Borrar la pestaña "${cat.name}" y todo lo que tiene?`)) return
                   update({ ...d, categories: d.categories.filter((_, i) => i !== sel) }); setSel(Math.max(0, sel - 1))
-                }}>Borrar pestaña</button>
+                }}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg></button>
               </div>
+              <label className="lb" htmlFor="f-desc">¿De qué va?</label>
+              <AutoTextarea id="f-desc" className="line" value={cat.description} onChange={(e) => setCat({ description: e.target.value })} />
 
               <h3 className="lb list-h">Regalos</h3>
               <ul className="mini-list">
