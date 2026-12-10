@@ -1,5 +1,13 @@
 export type TabColor = 'rosa' | 'amarillo' | 'verde' | 'azul'
 
+/** Una opción dentro de un regalo (p. ej. un sticker book concreto dentro de "Sticker books"). */
+export type SubItem = {
+  id: string
+  name: string
+  price: number
+  url: string
+}
+
 export type Product = {
   id: string
   name: string
@@ -9,6 +17,7 @@ export type Product = {
   imageAlt: string
   url: string
   priority?: boolean
+  items?: SubItem[]
 }
 
 export type Category = {

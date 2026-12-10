@@ -41,9 +41,24 @@ export default function ProductDetail({ product, gifted, onGifted, headingLevel 
       <H className="title prod-title">{product.name}</H>
       {product.reason && <p className="prod-reason">{product.reason}</p>}
       <div className="prod-meta">
-        <span className="prod-price">{price(product.price)}</span>
+        {(product.price > 0 || !product.items?.length) && <span className="prod-price">{price(product.price)}</span>}
         {product.priority && <span className="note-tag">★ Me hace mucha ilusión</span>}
       </div>
+      {!!product.items?.length && (
+        <ul className="sub-list" aria-label="Productos de este regalo">
+          {product.items.map((it) => (
+            <li key={it.id} className="sub-item">
+              <span className="sub-name">{it.name}</span>
+              <span className="sub-price">{it.price > 0 ? price(it.price) : ''}</span>
+              {!gifted && it.url && (
+                <a className="btn small" href={it.url} target="_blank" rel="noopener noreferrer">
+                  Ver <span aria-hidden="true">↗</span><span className="sr-only"> {it.name} (se abre en otra pestaña)</span>
+                </a>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
       {gifted ? (
         <p className="gifted-msg" role="status">🎁 Este regalo ya lo tiene alguien. ¡Gracias!</p>
       ) : (

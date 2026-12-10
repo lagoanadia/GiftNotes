@@ -3,6 +3,7 @@ import type { Category, Gifts, Product, TabColor, Wishlist } from '../types'
 import Link from '../components/Link'
 import Photo from '../components/Photo'
 import AutoTextarea from '../components/AutoTextarea'
+import ItemsEditor from '../components/ItemsEditor'
 import { fetchWishlist } from '../useWishlist'
 import { price } from '../format'
 
@@ -247,6 +248,7 @@ export default function AdminPage({ onSaved }: Props) {
                   <div className="prop"><span>Foto (alt)</span><input value={p.imageAlt} placeholder="Describe la foto" onChange={(e) => set({ imageAlt: e.target.value })} /></div>
                   <div className="prop"><span>Ilusión</span><input type="checkbox" checked={!!p.priority} onChange={(e) => set({ priority: e.target.checked })} /></div>
                   <div className="prop"><span>Estado</span>{gifts[p.id] ? <button type="button" className="mini-btn" onClick={() => void removeGift(p.id)}>🎁 Regalado · quitar</button> : <em>Libre</em>}</div>
+                  <ItemsEditor idPrefix={`pi-${p.id}`} items={p.items ?? []} onChange={(items) => set({ items })} />
                   <AutoTextarea className="peek-text" value={p.reason} placeholder="¿Por qué lo quieres?" onChange={(e) => set({ reason: e.target.value })} />
                   <button type="button" className="mini-btn danger" onClick={() => { if (!confirm(`¿Borrar "${p.name}"?`)) return; update({ ...d, categories: d.categories.map((c, i) => i !== peek.ci ? c : { ...c, products: c.products.filter((x) => x.id !== p.id) }) }); setPeek(null) }}>Borrar regalo</button>
                 </aside>
@@ -341,6 +343,7 @@ export default function AdminPage({ onSaved }: Props) {
                             <input type="checkbox" checked={!!p.priority} onChange={(e) => setProd(pi, { priority: e.target.checked })} />
                             <span>★ Me hace mucha ilusión</span>
                           </label>
+                          <ItemsEditor idPrefix={`i-${p.id}`} items={p.items ?? []} onChange={(items) => setProd(pi, { items })} />
                           {giver && <button className="mini-btn" onClick={() => void removeGift(p.id)}>Quitar "regalado"</button>}
                           <div className="row-actions">
                             <button className="mini-btn" disabled={pi === 0} onClick={() => setCat({ products: move(cat.products, pi, -1) })}>↑</button>

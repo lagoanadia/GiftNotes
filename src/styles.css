@@ -486,3 +486,14 @@ textarea.line { resize: none; overflow: hidden; min-height: 44px; }
 .save-ico { width: 34px; height: 34px; display: inline-grid; place-items: center; background: none !important; box-shadow: none !important; color: #1f1f1f; border-radius: 6px; }
 .save-ico:hover:not(:disabled) { background: #f1f1ef !important; }
 .grip { display: inline-grid; place-items: center; width: 22px; letter-spacing: 0; }
+
+/* varios productos dentro de un regalo */
+.sub-list { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 8px; }
+.sub-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: #f3ece1; }
+.sub-name { flex: 1; font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+.sub-price { font: 700 15px var(--sf); white-space: nowrap; }
+.sub-edit { margin-top: 6px; }
+.sub-row { display: grid; grid-template-columns: 1fr 84px; gap: 8px; align-items: center; margin-top: 10px; padding-bottom: 10px; border-bottom: 1px solid #e6e3ec; }
+.sub-row input[type=url] { grid-column: 1; }
+.sub-row .mini-btn { grid-column: 2; grid-row: 2; justify-self: end; }
+.peek .sub-edit { margin: 8px 0; }
