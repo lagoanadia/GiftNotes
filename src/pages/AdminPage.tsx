@@ -381,65 +381,6 @@ export default function AdminPage({ onSaved }: Props) {
               <label className="lb" htmlFor="f-desc">¿De qué va?</label>
               <AutoTextarea id="f-desc" className="line" value={cat.description} onChange={(e) => setCat({ description: e.target.value })} />
 
-              <h3 className="lb list-h">Regalos</h3>
-              <ul className="mini-list">
-                {cat.products.map((p, pi) => {
-                  const open = openProd === p.id
-                  const giver = gifts[p.id]
-                  return (
-                    <li key={p.id}>
-                      <button className="mini" aria-expanded={open} onClick={() => setOpenProd(open ? null : p.id)}>
-                        <Photo className="mini-img" src={p.image} alt="" />
-                        <span className="mini-name">{p.name || 'Nuevo regalo'}</span>
-                        {giver && <span className="giver"><Icon name="gift" size={14} /> {giver === true ? 'Regalado' : giver}</span>}
-                        <span className="mini-price">{price(p.price)}</span>
-                        <span className="chev" aria-hidden="true"><Icon name={open ? 'chevUp' : 'chevDown'} size={16} /></span>
-                      </button>
-                      {open && (
-                        <div className="prod-edit">
-                          <div className="photo-row">
-                            <Photo className="edit-img" src={p.image} alt="" />
-                            <label className="btn small">
-                              {p.image ? 'Cambiar foto' : 'Añadir foto'}
-                              <input type="file" accept="image/*" className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; if (f) void upload(pi, f); e.target.value = '' }} />
-                            </label>
-                          </div>
-                          <label className="lb" htmlFor={`n-${p.id}`}>Nombre</label>
-                          <AutoTextarea id={`n-${p.id}`} className="line" value={p.name} onChange={(e) => setProd(pi, { name: e.target.value })} />
-                          <label className="lb" htmlFor={`r-${p.id}`}>Por qué lo quiero</label>
-                          <AutoTextarea id={`r-${p.id}`} className="line" value={p.reason} onChange={(e) => setProd(pi, { reason: e.target.value })} />
-                          <div className="two">
-                            <div>
-                              <label className="lb" htmlFor={`p-${p.id}`}>Precio (€)</label>
-                              <input id={`p-${p.id}`} className="line" type="number" min="0" step="0.01" inputMode="decimal" value={Number.isFinite(p.price) ? p.price : ''} onChange={(e) => setProd(pi, { price: e.target.valueAsNumber })} />
-                            </div>
-                          </div>
-                          <label className="lb" htmlFor={`u-${p.id}`}>Enlace de la tienda</label>
-                          <input id={`u-${p.id}`} className="line" type="url" inputMode="url" placeholder="https://" value={p.url} onChange={(e) => setProd(pi, { url: e.target.value })} />
-                          <label className="lb" htmlFor={`s-${p.id}`}>Sección (opcional)</label>
-                          <input id={`s-${p.id}`} className="line" list={`secl-${cat.id}`} placeholder="Ej: Escritorio" value={p.section ?? ''} onChange={(e) => setSection(sel, p.id, e.target.value)} />
-                          <datalist id={`secl-${cat.id}`}>{sectionsOf(sel).map((s) => <option key={s} value={s} />)}</datalist>
-                          <label className="check">
-                            <input type="checkbox" checked={!!p.priority} onChange={(e) => setProd(pi, { priority: e.target.checked })} />
-                            <span><Icon name="star" size={14} /> Me hace mucha ilusión</span>
-                          </label>
-                          <ItemsEditor idPrefix={`i-${p.id}`} items={p.items ?? []} onChange={(items) => setProd(pi, { items })} />
-                          {giver && <button className="mini-btn" onClick={() => void removeGift(p.id)}>Quitar "regalado"</button>}
-                          <div className="row-actions">
-                            <button className="mini-btn" aria-label="Subir" disabled={pi === 0} onClick={() => setCat({ products: move(cat.products, pi, -1) })}><Icon name="up" size={16} /></button>
-                            <button className="mini-btn" aria-label="Bajar" disabled={pi === cat.products.length - 1} onClick={() => setCat({ products: move(cat.products, pi, 1) })}><Icon name="down" size={16} /></button>
-                            <button className="mini-btn danger" onClick={async () => { if (await askConfirm(`¿Borrar "${p.name || 'este regalo'}"?`, { ok: 'Borrar' })) { setCat({ products: cat.products.filter((_, i) => i !== pi) }); setOpenProd(null) } }}>Borrar</button>
-                          </div>
-                        </div>
-                      )}
-                    </li>
-                  )
-                })}
-              </ul>
-              <button className="dashed" onClick={() => {
-                const p: Product = { id: uid(), name: '', reason: '', price: 0, image: '', imageAlt: '', url: '' }
-                setCat({ products: [...cat.products, p] }); setOpenProd(p.id)
-              }}><Icon name="plus" size={14} /> Añadir regalo</button>
             </div>
           )}
         </section>
