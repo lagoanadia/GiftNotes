@@ -185,8 +185,6 @@ export default function AdminPage({ onSaved }: Props) {
         ) : (<>
         <section aria-labelledby="h-general" className="block">
           <h1 id="h-general" className="title">Portada</h1>
-          <label className="lb" htmlFor="f-sub">Subtítulo</label>
-          <input id="f-sub" className="line" value={d.subtitle} onChange={(e) => update({ ...d, subtitle: e.target.value })} />
           <label className="lb" htmlFor="f-title">Título</label>
           <input id="f-title" className="line serif" value={d.title} onChange={(e) => update({ ...d, title: e.target.value })} />
           <label className="lb" htmlFor="f-intro">Presentación</label>

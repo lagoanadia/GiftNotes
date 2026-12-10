@@ -74,7 +74,6 @@ export default function DesktopView({ data, gifts, catId, productId, onGifted }:
         <main id="contenido" className="mac-main">
           {!showOnly ? (
             <section className="mac-hero">
-              {data.subtitle && <p className="eyebrow">{data.subtitle}</p>}
               <h1 className="mac-title">{data.title} <span aria-hidden="true">★</span></h1>
               {data.intro && <p className="mac-intro">{data.intro}</p>}
             </section>
