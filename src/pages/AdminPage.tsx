@@ -303,8 +303,8 @@ export default function AdminPage({ onSaved }: Props) {
                   <div className="prop"><span>Sección</span><input list={`sec-${pc.id}`} placeholder="Opcional" value={p.section ?? ''} onChange={(e) => setSection(peek.ci, p.id, e.target.value)} /></div>
                   <datalist id={`sec-${pc.id}`}>{sectionsOf(peek.ci).map((s) => <option key={s} value={s} />)}</datalist>
                   <div className="prop"><span>Enlace</span><input type="url" placeholder="https://" value={p.url} onChange={(e) => set({ url: e.target.value })} /></div>
-                  <div className="prop"><span>Ilusión</span><input type="checkbox" checked={!!p.priority} onChange={(e) => set({ priority: e.target.checked })} /></div>
-                  <div className="prop"><span>Estado</span>{gifts[p.id] ? <button type="button" className="mini-btn" onClick={() => void removeGift(p.id)}><Icon name="gift" size={14} /> Regalado · quitar</button> : <em>Libre</em>}</div>
+                  <div className="prop"><span>Favorito</span><button type="button" className={`star-tg${p.priority ? ' on' : ''}`} aria-pressed={!!p.priority} aria-label="Me hace mucha ilusión" title="Me hace mucha ilusión" onClick={() => set({ priority: !p.priority })}>{p.priority ? '★' : '☆'}</button></div>
+                  <div className="prop"><span>Reservado</span>{gifts[p.id] ? <button type="button" className="mini-btn" onClick={() => void removeGift(p.id)}><Icon name="gift" size={14} /> Sí · quitar reserva</button> : <em>Nadie todavía</em>}</div>
                   <ItemsEditor idPrefix={`pi-${p.id}`} items={p.items ?? []} onChange={(items) => set({ items })} />
                   <AutoTextarea className="peek-text" value={p.reason} placeholder="¿Por qué lo quieres?" onChange={(e) => set({ reason: e.target.value })} />
                   <button type="button" className="mini-btn danger" onClick={() => { if (!confirm(`¿Borrar "${p.name}"?`)) return; update({ ...d, categories: d.categories.map((c, i) => i !== peek.ci ? c : { ...c, products: c.products.filter((x) => x.id !== p.id) }) }); setPeek(null) }}>Borrar regalo</button>

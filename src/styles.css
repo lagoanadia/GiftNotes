@@ -595,3 +595,6 @@ textarea.line { resize: none; overflow: hidden; min-height: 44px; }
 .sec-x { border: 0; background: none; color: #9b9a97; width: 26px; height: 26px; border-radius: 4px; cursor: pointer; font-size: 12px; opacity: .5; }
 .dnd-sec:hover .sec-x, .sec-x:focus-visible { opacity: 1; }
 .sec-x:hover { background: #00000010; color: #1f1f1f; }
+.star-tg { border: 0; background: none; font-size: 22px; line-height: 1; color: #c9c8c4; cursor: pointer; padding: 4px; border-radius: 4px; }
+.star-tg.on { color: #e3b23c; }
+.star-tg:hover { background: #f7f7f5; }
