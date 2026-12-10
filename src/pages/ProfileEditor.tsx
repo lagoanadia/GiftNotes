@@ -12,7 +12,7 @@ const TABS: { id: Tab; label: string; icon: IconName }[] = [
   { id: 'body', label: 'Gender and skin tone', icon: 'user' }, { id: 'hair', label: 'Hair', icon: 'hair' }, { id: 'face', label: 'Face', icon: 'smile' },
   { id: 'outfit', label: 'Outfit', icon: 'shirt' }, { id: 'accessories', label: 'Accessories', icon: 'glasses' },
 ]
-const HEAD = '10 0 180 190', EYE_V = '62 62 76 76', BROW_V = '62 62 76 76', MOUTH_V = '62 86 76 76', FIT = '50 108 100 100', ACC = '40 40 120 120'
+const HEAD = '10 0 180 190', EYE_V = '62 62 76 76', BROW_V = '62 62 76 76', MOUTH_V = '62 86 76 76', FIT = '55 138 90 62', ACC = '40 40 120 120'
 
 function Swatches({ label, list, value, onPick }: { label: string; list: Choice[]; value: string; onPick: (id: string) => void }) {
   return (

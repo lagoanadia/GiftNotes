@@ -71,12 +71,12 @@ export default function Avatar({ config, className, thumb, view = '0 0 200 200' 
 
         <g id={lid('back-hair')}>
           {def.back && <Mass shapes={[...def.back, ...(def.front ?? [])]} grad={grad} />}
-          {outfit === 'hoodie' && <path className="av-outfit-dk av-ln" d="M60 172 C 56 140 76 128 100 128 C 124 128 144 140 140 172 Z" />}
+          {outfit === 'hoodie' && <path className="av-outfit-dk av-ln" d="M64 168 C 64 148 80 134 100 134 C 120 134 136 148 136 168 C 120 162 80 162 64 168 Z" />}
         </g>
 
         <g id={lid('neck-shadow')}>
-          <path className="av-skin av-ln" d={`M${86 - nx} 128 C ${86 - nx} 140 ${86 - nx} 152 ${86 - nx} 164 C 92 176 108 176 ${114 + nx} 164 C ${114 + nx} 152 ${114 + nx} 140 ${114 + nx} 128 Z`} />
-          <path className="av-skin-sh" opacity=".6" d={`M${86 - nx} 146 C 94 154 106 154 ${114 + nx} 146 C ${114 + nx} 140 ${114 + nx} 134 ${114 + nx} 128 C 105 128 95 128 ${86 - nx} 128 Z`} />
+          <path className="av-skin av-ln" d={`M${88 - nx} 128 C ${88 - nx} 146 ${86 - nx} 156 ${80 - nx} 164 C 92 178 108 178 ${120 + nx} 164 C ${114 + nx} 156 ${112 + nx} 146 ${112 + nx} 128 Z`} />
+          <path className="av-skin-sh" opacity=".55" d={`M${88 - nx} 128 C 94 144 106 144 ${112 + nx} 128 C 105 128 95 128 ${88 - nx} 128 Z`} />
           {outfit === 'vneck' && <path className="av-skin" d="M80 160 C 88 172 94 182 100 192 C 106 182 112 172 120 160 Z" />}
         </g>
 
@@ -95,8 +95,9 @@ export default function Avatar({ config, className, thumb, view = '0 0 200 200' 
             <path className="av-outfit-dk av-ln" strokeWidth="3" d="M120 162 C 128 176 132 188 134 200 C 120 196 108 194 100 200 C 104 184 110 170 120 162 Z" />
           </>}
           {outfit === 'turtleneck' && <>
-            <path className="av-outfit av-ln" d="M82 138 C 90 146 110 146 118 138 C 120 152 122 160 125 169 C 108 177 92 177 75 169 C 78 160 80 152 82 138 Z" />
-            <path className="avs-outfit-dk" strokeWidth="3" opacity=".7" d="M80 156 C 90 162 110 162 120 156" />
+            <path className="av-outfit" d="M79 130 C 79 144 79 154 78 163 C 90 178 110 178 122 163 C 121 154 121 144 121 130 C 110 134 90 134 79 130 Z" />
+            <path className="av-lnline" d="M78 164 C 79 154 79 144 79 130 C 90 134 110 134 121 130 C 121 144 121 154 122 164" />
+            <path className="avs-outfit-dk" strokeWidth="3" opacity=".7" d="M80 146 C 90 152 110 152 120 146" />
           </>}
         </g>
 
