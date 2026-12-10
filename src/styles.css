@@ -520,3 +520,5 @@ textarea.line { resize: none; overflow: hidden; min-height: 44px; }
 .ico { vertical-align: -3px; flex: none; }
 .view-tabs button .ico, .dashed .ico, .add-chip .ico { margin-right: 2px; }
 .peek-x, .dnd-add { display: inline-grid; place-items: center; }
+
+.admin-desk .book::before { line-height: 1.3 !important; margin-bottom: 18px !important; }
