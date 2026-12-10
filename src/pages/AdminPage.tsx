@@ -211,7 +211,7 @@ export default function AdminPage({ onSaved }: Props) {
                             if (e.key === 'ArrowDown' && pi < c.products.length - 1) { e.preventDefault(); moveTo(ci, p.id, ci, pi + 2) }
                             if (e.key === 'ArrowLeft' && ci > 0) { e.preventDefault(); moveTo(ci, p.id, ci - 1, 1e9) }
                             if (e.key === 'ArrowRight' && ci < d.categories.length - 1) { e.preventDefault(); moveTo(ci, p.id, ci + 1, 1e9) }
-                          }}>⋮⋮</button>
+                          }}><svg width="10" height="16" viewBox="0 0 10 16" fill="currentColor" aria-hidden="true"><circle cx="2.5" cy="3" r="1.5"/><circle cx="7.5" cy="3" r="1.5"/><circle cx="2.5" cy="8" r="1.5"/><circle cx="7.5" cy="8" r="1.5"/><circle cx="2.5" cy="13" r="1.5"/><circle cx="7.5" cy="13" r="1.5"/></svg></button>
                         {p.image ? <img src={p.image} alt="" className="all-img" /> : <span className="all-img">★</span>}
                         <button type="button" className="dnd-name" onClick={() => { setSel(ci); setPeek({ ci, pid: p.id }) }}>{p.name || 'Sin nombre'}</button>
                         {gifts[p.id] && <span className="giver">🎁</span>}
