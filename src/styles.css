@@ -458,7 +458,7 @@ textarea.line { resize: none; overflow: hidden; min-height: 44px; }
 /* Admin A: sidebar + peek */
 .dnd-name { flex: 1; min-width: 0; text-align: left; background: none; border: 0; font: inherit; color: inherit; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 4px 0; }
 .dnd-name:hover { text-decoration: underline; text-decoration-color: #ccc; }
-.peek { position: fixed; top: 0; right: 0; bottom: 0; width: min(420px, 100vw); background: #fff; z-index: 40; box-shadow: -10px 0 30px #0002; padding: 18px 22px 40px; overflow-y: auto; display: grid; gap: 4px; align-content: start; }
+.peek { position: fixed; top: 0; right: 0; bottom: 0; width: min(720px, 100vw); background: #fff; z-index: 40; box-shadow: -10px 0 30px #0002; padding: 18px 40px 40px; overflow-y: auto; display: grid; gap: 4px; align-content: start; }
 .peek-x { justify-self: end; width: 34px; height: 34px; border: 0; background: none; border-radius: 4px; color: #9b9a97; cursor: pointer; font-size: 15px; }
 .peek-x:hover { background: #f1f1ef; }
 .peek-img { display: grid; place-items: center; height: 170px; border-radius: 6px; background: #f7f7f5; overflow: hidden; cursor: pointer; color: #9b9a97; margin-bottom: 8px; }
@@ -589,3 +589,4 @@ textarea.line { resize: none; overflow: hidden; min-height: 44px; }
 .av-hair-sh { fill: color-mix(in srgb, var(--hair-base) 50%, #000); }
 .av-mouth { fill: #7a2c2c; } .av-tongue { fill: #f2788a; }
 .av-overall { fill: color-mix(in srgb, var(--outfit-color) 72%, #000); }
+.peek .peek-img { height: 240px; } .peek .prop > span { width: 130px; }
