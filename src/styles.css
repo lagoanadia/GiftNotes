@@ -698,3 +698,20 @@ textarea.line { resize: none; overflow: hidden; min-height: 44px; }
 .social-av.editable:hover { box-shadow: 0 0 0 3px #f5d97a; }
 .social-av.editable:focus-visible { outline: 2px solid #1f1f1f; outline-offset: 3px; }
 .av-edit { position: absolute; right: -2px; bottom: -2px; width: 24px; height: 24px; border-radius: 50%; background: #1f1f1f; color: #fff; display: grid; place-items: center; box-shadow: 0 0 0 2px #f7f7f5; }
+
+/* ===== Admin dentro del menú social ===== */
+.admin-wrap .view-tabs { display: none !important; }
+.admin-wrap .admin-desk { background: #fff !important; }
+@media (min-width: 900px) { .admin-wrap .admin-desk .book { padding-left: 40px !important; } }
+.social-sub { width: 100%; display: flex; flex-wrap: wrap; gap: 2px; padding-left: 14px; }
+.social-nav .social-sub button { font-size: 13.5px; color: #787774; min-height: 32px; padding: 5px 10px; }
+.social-nav .social-sub button[aria-pressed="true"] { background: #ebebea; color: #1f1f1f; font-weight: 600; }
+@media (min-width: 900px) { .social-sub { flex-direction: column; } .social-sub button { width: 100%; } }
+button.social-av { border: 0; padding: 0; cursor: pointer; font: inherit; }
+.av-edit { width: 18px !important; height: 18px !important; right: 0 !important; bottom: 0 !important; background: #fff !important; color: #9b9a97 !important; box-shadow: 0 0 0 1px #e9e9e7 !important; opacity: 0; transition: opacity .15s; }
+.social-av.editable:hover .av-edit, .social-av.editable:focus-visible .av-edit { opacity: 1; color: #1f1f1f !important; }
+@media (hover: none) { .av-edit { opacity: .9; } }
+.av-user { display: inline-flex; align-items: center; gap: 8px; margin: 14px auto 0; border: 0; background: none; font-family: inherit; font-size: 26px; font-weight: 700; line-height: 1.2; color: #1f1f1f; cursor: pointer; padding: 4px 10px; border-radius: 6px; }
+.av-user .ico, .av-user svg { color: #b4b3b0; }
+.av-user:hover { background: #f7f7f5; }
+.avatar-card { display: grid; justify-items: center; }

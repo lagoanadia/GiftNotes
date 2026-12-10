@@ -4,7 +4,7 @@ import Avatar from '../components/Avatar'
 import Icon, { type IconName } from '../components/Icon'
 import { ACCENTS, BACKGROUNDS, BROWS, EYES, GENDERS, HAIR_COLORS, MOUTHS, OUTFITS, OUTFIT_COLORS, SKINS, accessoriesFor, fitGender, hairFor, normalizeAvatar, toggleAccessory } from '../avatar'
 
-type Props = { avatar?: AvatarConfig; onChange: (a: AvatarConfig) => void }
+type Props = { avatar?: AvatarConfig; onChange: (a: AvatarConfig) => void; username?: string; onRename?: () => void }
 type Tab = 'body' | 'hair' | 'face' | 'outfit' | 'accessories'
 type Choice = { id: string; label: string; c?: string; base?: string }
 
@@ -38,7 +38,7 @@ function Thumbs({ label, items, view, isOn, onPick }: { label: string; items: { 
 }
 
 /** Pantalla "Profile": avatar en vivo + editor visual (sin textos). Se guarda junto al resto del admin (Ctrl+S). */
-export default function ProfileEditor({ avatar, onChange }: Props) {
+export default function ProfileEditor({ avatar, onChange, username, onRename }: Props) {
   const a = normalizeAvatar(avatar)
   const [tab, setTab] = useState<Tab>('body')
   const set = (patch: Partial<AvatarConfig>) => onChange({ ...a, ...patch })
@@ -51,6 +51,7 @@ export default function ProfileEditor({ avatar, onChange }: Props) {
         <div className="avatar-card">
           <Avatar config={a} />
           <div className="av-bgrow"><Icon name="image" size={16} /><Swatches label="Background" list={BACKGROUNDS} value={a.bg} onPick={(id) => set({ bg: id })} /></div>
+          {username && <button type="button" className="av-user" onClick={onRename} title="Cambiar nombre de usuario" aria-label={`@${username}, cambiar nombre de usuario`}>@{username}<Icon name="pencil" size={14} /></button>}
         </div>
         <div className="avatar-editor">
           <div className="ed-tabs" role="tablist" aria-label="Avatar categories">

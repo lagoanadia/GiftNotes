@@ -7,6 +7,7 @@ import AutoTextarea from '../components/AutoTextarea'
 import ItemsEditor from '../components/ItemsEditor'
 import Icon from '../components/Icon'
 import ProfileEditor from './ProfileEditor'
+import SocialSidebar from '../components/SocialSidebar'
 import { fetchWishlist } from '../useWishlist'
 import { authHeaders, setSession, useSession } from '../auth'
 import { navigate } from '../router'
@@ -208,6 +209,9 @@ export default function AdminPage({ onSaved }: Props) {
   }
 
   return (
+    <div className="social-layout admin-wrap">
+    <SocialSidebar data={d} owner={session.username} base={`/u/${session.username}`} panel={{ view, setView }} />
+    <div className="social-main">
     <div className="desk admin-desk">
       <main className="book admin" id="contenido">
         <header className="admin-head">
@@ -220,9 +224,6 @@ export default function AdminPage({ onSaved }: Props) {
                 : <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2e9e5b" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>}
             </button>
             <span className="save-txt sr-only" role="status">{status || (dirty ? 'Sin guardar' : 'Guardado')}</span>
-            <Link to={`/u/${session.username}`} className="back small">Ver mi wishlist ›</Link>
-            <button type="button" className="logout" title="Cambiar nombre de usuario" onClick={() => void renameMe()}>@{session.username} ✎</button>
-            <button type="button" className="logout" onClick={() => { setSession(null); navigate('/') }}>Salir</button>
           </span>
         </header>
 
@@ -233,7 +234,7 @@ export default function AdminPage({ onSaved }: Props) {
         </nav>
 
         {view === 'profile' ? (
-          <ProfileEditor avatar={d.avatar} onChange={(avatar) => update({ ...d, avatar })} />
+          <ProfileEditor avatar={d.avatar} onChange={(avatar) => update({ ...d, avatar })} username={session.username} onRename={() => void renameMe()} />
         ) : view === 'all' ? (
           <section className="block" aria-labelledby="h-all">
             <h1 id="h-all" className="title"><Icon name="gift" size={28} /> Regalos</h1>
@@ -429,6 +430,8 @@ export default function AdminPage({ onSaved }: Props) {
 
         </>)}
       </main>
+    </div>
+    </div>
     </div>
   )
 }
