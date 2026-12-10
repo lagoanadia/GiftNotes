@@ -17,6 +17,8 @@ export default function SocialSidebar({ data, owner, base }: Props) {
   const mine = session?.username === owner
   const { friends, incoming } = useFriends()
 
+  const face = data.avatar ? <Avatar config={normalizeAvatar(data.avatar)} /> : <span>{(owner[0] ?? '★').toUpperCase()}</span>
+
   async function share() {
     const url = `${window.location.origin}${base || '/'}`
     try {
@@ -28,7 +30,9 @@ export default function SocialSidebar({ data, owner, base }: Props) {
   return (
     <aside className="social" aria-label="Perfil y cuenta">
       <div className="social-profile">
-        <div className="social-av">{data.avatar ? <Avatar config={normalizeAvatar(data.avatar)} /> : <span>{(owner[0] ?? '★').toUpperCase()}</span>}</div>
+        {mine
+          ? <Link to="/admin?view=profile" className="social-av editable" ariaLabel="Editar mi avatar">{face}<span className="av-edit" aria-hidden="true"><Icon name="pencil" size={12} /></span></Link>
+          : <div className="social-av">{face}</div>}
         <div className="social-who">
           <strong>{data.title}</strong>
           {owner && <span>@{owner}</span>}

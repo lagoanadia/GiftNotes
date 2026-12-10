@@ -48,7 +48,7 @@ export default function AdminPage({ onSaved }: Props) {
   const [drag, setDrag] = useState<{ ci: number; pid: string } | null>(null)
   const [peek, setPeek] = useState<{ ci: number; pid: string } | null>(null)
   const [over, setOver] = useState<{ ci: number; pi: number; sec?: string } | null>(null)
-  const [view, setView] = useState<'edit' | 'all' | 'profile'>('edit')
+  const [view, setView] = useState<'edit' | 'all' | 'profile'>(() => (new URLSearchParams(window.location.search).get('view') === 'profile' ? 'profile' : 'edit'))
   const [tdrag, setTdrag] = useState<number | null>(null)
   const [tover, setTover] = useState<number | null>(null)
 

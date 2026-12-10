@@ -693,3 +693,8 @@ textarea.line { resize: none; overflow: hidden; min-height: 44px; }
 .ask-ok.danger { background: #c4423a; }
 .ask-ok:disabled { opacity: .4; cursor: default; }
 .social-nav a svg, .social-nav button svg { margin-right: 10px; color: #787774; flex: none; } .social-nav a[aria-current="page"] svg { color: #1f1f1f; }
+.social-av.editable { position: relative; overflow: visible; color: inherit; text-decoration: none; cursor: pointer; }
+.social-av.editable > svg, .social-av.editable > span:first-child { border-radius: 50%; overflow: hidden; }
+.social-av.editable:hover { box-shadow: 0 0 0 3px #f5d97a; }
+.social-av.editable:focus-visible { outline: 2px solid #1f1f1f; outline-offset: 3px; }
+.av-edit { position: absolute; right: -2px; bottom: -2px; width: 24px; height: 24px; border-radius: 50%; background: #1f1f1f; color: #fff; display: grid; place-items: center; box-shadow: 0 0 0 2px #f7f7f5; }
