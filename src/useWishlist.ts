@@ -11,6 +11,7 @@ export function normalize(raw: Partial<Wishlist> | null): Wishlist {
     subtitle: d.subtitle ?? '',
     title: d.title ?? 'Mi wishlist',
     intro: d.intro ?? '',
+    avatar: d.avatar,
     categories: (d.categories ?? []).map((c: Partial<Category>, i: number) => ({
       id: c.id ?? `s${i}`,
       name: c.name ?? '',

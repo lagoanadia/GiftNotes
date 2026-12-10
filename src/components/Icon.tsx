@@ -9,6 +9,7 @@ const PATHS = {
   chevUp: ['M6 15l6-6 6 6'],
   chevDown: ['M6 9l6 6 6-6'],
   external: ['M7 17L17 7M8 7h9v9'],
+  user: ['M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z', 'M4 21c0-4 3.6-7 8-7s8 3 8 7'],
   grip: ['M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01'],
 } as const
 

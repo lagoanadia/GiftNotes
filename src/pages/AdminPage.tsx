@@ -5,6 +5,7 @@ import Photo from '../components/Photo'
 import AutoTextarea from '../components/AutoTextarea'
 import ItemsEditor from '../components/ItemsEditor'
 import Icon from '../components/Icon'
+import ProfileEditor from './ProfileEditor'
 import { fetchWishlist } from '../useWishlist'
 import { price } from '../format'
 import { placeBySection, sectionKey } from '../sections'
@@ -45,7 +46,7 @@ export default function AdminPage({ onSaved }: Props) {
   const [drag, setDrag] = useState<{ ci: number; pid: string } | null>(null)
   const [peek, setPeek] = useState<{ ci: number; pid: string } | null>(null)
   const [over, setOver] = useState<{ ci: number; pi: number } | null>(null)
-  const [view, setView] = useState<'edit' | 'all'>('edit')
+  const [view, setView] = useState<'edit' | 'all' | 'profile'>('edit')
   const [tdrag, setTdrag] = useState<number | null>(null)
   const [tover, setTover] = useState<number | null>(null)
 
@@ -223,9 +224,12 @@ export default function AdminPage({ onSaved }: Props) {
         <nav className="view-tabs" aria-label="Vistas">
           <button aria-pressed={view === 'edit'} onClick={() => setView('edit')}><Icon name="home" /> Portada y categorías</button>
           <button aria-pressed={view === 'all'} onClick={() => setView('all')}><Icon name="gift" /> Regalos</button>
+          <button aria-pressed={view === 'profile'} onClick={() => setView('profile')}><Icon name="user" /> Profile</button>
         </nav>
 
-        {view === 'all' ? (
+        {view === 'profile' ? (
+          <ProfileEditor avatar={d.avatar} onChange={(avatar) => update({ ...d, avatar })} />
+        ) : view === 'all' ? (
           <section className="block" aria-labelledby="h-all">
             <h1 id="h-all" className="title"><Icon name="gift" size={28} /> Regalos</h1>
             <p className="status">Arrastra con <Icon name="grip" size={14} /> para cambiar el orden o de grupo.</p>

@@ -30,7 +30,20 @@ export type Category = {
   products: Product[]
 }
 
-export type Wishlist = { subtitle: string; title: string; intro: string; categories: Category[] }
+export type AvatarConfig = {
+  hair: 'short' | 'long' | 'curly' | 'bun'
+  face: 'happy' | 'calm' | 'wink'
+  outfit: 'tee' | 'hoodie' | 'collar'
+  accessory: 'none' | 'glasses' | 'earrings' | 'headband'
+  /** Ids de la paleta (ver src/avatar.ts), no colores sueltos. */
+  bg: string
+  skin: string
+  hairColor: string
+  outfitColor: string
+  accent: string
+}
+
+export type Wishlist = { subtitle: string; title: string; intro: string; categories: Category[]; avatar?: AvatarConfig }
 
 /** Public view: productId -> true. Admin view: productId -> giver name. */
 export type Gifts = Record<string, true | string>
