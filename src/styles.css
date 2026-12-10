@@ -578,3 +578,13 @@ textarea.line { resize: none; overflow: hidden; min-height: 44px; }
 .av-eyewide { fill: color-mix(in srgb, var(--skin-base) 8%, #fff); stroke: color-mix(in srgb, var(--hair-base) 30%, #17171b); stroke-width: 2; }
 
 .av-star { fill: #f5c542; }
+
+/* Avatar estilo cartoon con contorno: el color de la línea sale del color del pelo oscurecido */
+.avatar-svg { --line: color-mix(in srgb, var(--hair-base) 20%, #26150c); }
+.av-ln { stroke: var(--line); }
+.av-lnfill { fill: var(--line); stroke: var(--line); }
+.av-lnline { fill: none; stroke: var(--line); }
+.av-g0 { stop-color: color-mix(in srgb, var(--hair-highlight) 45%, var(--hair-base)); }
+.av-g1 { stop-color: color-mix(in srgb, var(--hair-base) 72%, #000); }
+.av-hair-sh { fill: color-mix(in srgb, var(--hair-base) 50%, #000); }
+.av-mouth { fill: #7a2c2c; } .av-tongue { fill: #f2788a; }
