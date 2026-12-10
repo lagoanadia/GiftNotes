@@ -5,6 +5,7 @@ import { setSession, useSession } from '../auth'
 import { navigate } from '../router'
 import Avatar from './Avatar'
 import Link from './Link'
+import { useFriends } from '../useFriends'
 
 type Props = { data: Wishlist; owner: string; base: string }
 
@@ -13,6 +14,7 @@ export default function SocialSidebar({ data, owner, base }: Props) {
   const session = useSession()
   const [copied, setCopied] = useState(false)
   const mine = session?.username === owner
+  const { friends, incoming } = useFriends()
 
   async function share() {
     const url = `${window.location.origin}${base || '/'}`
@@ -39,7 +41,16 @@ export default function SocialSidebar({ data, owner, base }: Props) {
             <p className="social-h">Tu cuenta · @{session.username}</p>
             <Link to={`/u/${session.username}`} current={mine}>⭐ Mi wishlist</Link>
             <Link to="/admin">✏️ Mi panel</Link>
+            <Link to="/amigos">👥 Amigos{incoming.length > 0 && <span className="fr-badge" aria-label={`${incoming.length} solicitudes nuevas`}>{incoming.length}</span>}</Link>
             <button type="button" onClick={() => { setSession(null); navigate(base || '/') }}>↩ Salir</button>
+            {friends.length > 0 && <>
+              <p className="social-h">Amigos</p>
+              {friends.slice(0, 12).map((n) => (
+                <Link key={n} to={`/u/${n}`} current={owner === n} className="social-friend">
+                  <span className="fr-av" aria-hidden="true">{n[0].toUpperCase()}</span>@{n}
+                </Link>
+              ))}
+            </>}
           </>
         ) : (
           <>

@@ -3,6 +3,7 @@ import { useWishlist } from './useWishlist'
 import { setViewing } from './auth'
 import AdminPage from './pages/AdminPage'
 import AuthPage from './pages/AuthPage'
+import FriendsPage from './pages/FriendsPage'
 import NotFound from './pages/NotFound'
 import DesktopView from './pages/DesktopView'
 import SocialSidebar from './components/SocialSidebar'
@@ -20,6 +21,7 @@ export default function App() {
   const path = usePath()
   if (path.startsWith('/admin')) return <AdminPage onSaved={() => {}} />
   if (path.startsWith('/entrar')) return <AuthPage mode="login" />
+  if (path.startsWith('/amigos')) return <FriendsPage />
   if (path.startsWith('/registro')) return <AuthPage mode="register" />
   return <PublicWishlist path={path} />
 }
