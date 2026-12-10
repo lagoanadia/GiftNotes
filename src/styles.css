@@ -792,3 +792,5 @@ html.dark .fr-bg::before { filter: invert(1) hue-rotate(180deg); background: lin
 html.dark { filter: invert(1) hue-rotate(180deg); background: #f1f1f1; }
 html.dark :is([class*=" c-"], [class^="c-"], .sel-dot, .mac-seg i[style], .mac-col-h i[style], .mac-intro, .mac-badge, .social-cta, .fr-av, .fr-badge, .giver, .chip, .save-ico.dirty, .tab, .note-tag, .set-theme em, .mac-title > span) { filter: invert(1) hue-rotate(180deg); }
 html.dark .social-layout i[style] { filter: invert(1) hue-rotate(180deg); }
+@media (min-width: 1300px) { .edit-cols > .block > .title:first-child, .edit-cols > .block > :first-child { margin-top: 0 !important; padding-top: 0 !important; } .edit-cols > .block { margin: 0 !important; } }
+@media (min-width: 1300px) { .admin-desk .edit-cols > .block { padding-top: 0 !important; border-top: 0 !important; } }
