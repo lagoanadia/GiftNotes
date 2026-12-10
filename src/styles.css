@@ -758,3 +758,5 @@ html.dark .switch[aria-checked="true"] { background: var(--acc2); }
 .av-thumb::after { content: ''; position: absolute; inset: 0; border-radius: 14px; pointer-events: none; box-shadow: rgba(15,15,15,.1) 0 0 0 1px inset; }
 .av-thumb:hover::after { box-shadow: rgba(15,15,15,.3) 0 0 0 1px inset; }
 .av-thumb[aria-pressed="true"]::after { box-shadow: #1f1f1f 0 0 0 3px inset; }
+/* portada: degradado suave del tema, sin negro */
+.mac-bg::before, .admin-desk::before { background: linear-gradient(110deg, var(--acc0) 0%, var(--acc) 45%, var(--acc2) 75%, var(--verde) 100%) !important; }
