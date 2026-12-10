@@ -26,7 +26,7 @@ function Cards({ cat, gifts, from }: CardsProps) {
         return (
           <li key={p.id}>
             <Link to={`/c/${cat.id}/${p.id}?from=${encodeURIComponent(from)}`} className={`mac-card${gifted ? ' gifted' : ''}`}>
-              <span className="mac-img"><Photo src={p.image} alt={p.imageAlt} />{gifted && <span className="mac-badge">🎁 Regalado</span>}</span>
+              <span className="mac-img"><Photo src={p.image} alt={p.imageAlt || p.name} />{gifted && <span className="mac-badge">🎁 Regalado</span>}</span>
               <span className="mac-card-t">
                 <span className="mac-name">{p.name}</span>
                 <span className="mac-price">{price(p.price)}</span>
@@ -121,7 +121,7 @@ export default function DesktopView({ data, gifts, catId, productId, onGifted }:
         onClick={(e) => { if (e.target === dialog.current) dialog.current?.close() }}>
         {product && prodCat && (
           <div className="mac-detail">
-            <div className={`mac-detail-img${gifts[product.id] ? ' gifted' : ''}`}><Photo src={product.image} alt={product.imageAlt} /></div>
+            <div className={`mac-detail-img${gifts[product.id] ? ' gifted' : ''}`}><Photo src={product.image} alt={product.imageAlt || product.name} /></div>
             <div className="mac-detail-t">
               <p className="eyebrow">{prodCat.name}</p>
               <ProductDetail product={product} gifted={!!gifts[product.id]} onGifted={onGifted} headingLevel={2} />

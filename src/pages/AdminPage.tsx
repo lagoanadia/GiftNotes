@@ -295,7 +295,6 @@ export default function AdminPage({ onSaved }: Props) {
                   <div className="prop"><span>Sección</span><input list={`sec-${pc.id}`} placeholder="Opcional" value={p.section ?? ''} onChange={(e) => setSection(peek.ci, p.id, e.target.value)} /></div>
                   <datalist id={`sec-${pc.id}`}>{sectionsOf(peek.ci).map((s) => <option key={s} value={s} />)}</datalist>
                   <div className="prop"><span>Enlace</span><input type="url" placeholder="https://" value={p.url} onChange={(e) => set({ url: e.target.value })} /></div>
-                  <div className="prop"><span>Foto (alt)</span><input value={p.imageAlt} placeholder="Describe la foto" onChange={(e) => set({ imageAlt: e.target.value })} /></div>
                   <div className="prop"><span>Ilusión</span><input type="checkbox" checked={!!p.priority} onChange={(e) => set({ priority: e.target.checked })} /></div>
                   <div className="prop"><span>Estado</span>{gifts[p.id] ? <button type="button" className="mini-btn" onClick={() => void removeGift(p.id)}><Icon name="gift" size={14} /> Regalado · quitar</button> : <em>Libre</em>}</div>
                   <ItemsEditor idPrefix={`pi-${p.id}`} items={p.items ?? []} onChange={(items) => set({ items })} />
@@ -387,10 +386,6 @@ export default function AdminPage({ onSaved }: Props) {
                             <div>
                               <label className="lb" htmlFor={`p-${p.id}`}>Precio (€)</label>
                               <input id={`p-${p.id}`} className="line" type="number" min="0" step="0.01" inputMode="decimal" value={Number.isFinite(p.price) ? p.price : ''} onChange={(e) => setProd(pi, { price: e.target.valueAsNumber })} />
-                            </div>
-                            <div>
-                              <label className="lb" htmlFor={`a-${p.id}`}>Describe la foto</label>
-                              <AutoTextarea id={`a-${p.id}`} className="line" value={p.imageAlt} placeholder="Ej: cascos negros" onChange={(e) => setProd(pi, { imageAlt: e.target.value })} />
                             </div>
                           </div>
                           <label className="lb" htmlFor={`u-${p.id}`}>Enlace de la tienda</label>

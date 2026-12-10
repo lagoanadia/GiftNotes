@@ -48,7 +48,7 @@ export default function CategoryPage({ data, index, gifts }: Props) {
                 return (
                   <li key={p.id}>
                     <Link to={`/c/${cat.id}/${p.id}`} className={`item${gifted ? ' gifted' : ''}`}>
-                      <Photo className="thumb" src={p.image} alt={p.imageAlt} />
+                      <Photo className="thumb" src={p.image} alt={p.imageAlt || p.name} />
                       <span className="item-text">
                         <span className="item-name">{p.name}</span>
                         {gifted
