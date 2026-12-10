@@ -1,4 +1,4 @@
-import { useRef, useEffect, useState } from 'react'
+import { Fragment, useRef, useEffect, useState } from 'react'
 import type { Category, Gifts, Product, TabColor, Wishlist } from '../types'
 import Link from '../components/Link'
 import Photo from '../components/Photo'
@@ -7,6 +7,7 @@ import ItemsEditor from '../components/ItemsEditor'
 import Icon from '../components/Icon'
 import { fetchWishlist } from '../useWishlist'
 import { price } from '../format'
+import { placeBySection, sectionKey } from '../sections'
 
 type Props = { onSaved: () => void }
 
@@ -150,9 +151,18 @@ export default function AdminPage({ onSaved }: Props) {
     if (fromCi === toCi && oldIndex === idx) return
     const cats = d.categories.map((c) => ({ ...c, products: [...c.products] }))
     cats[fromCi].products.splice(oldIndex, 1)
-    cats[toCi].products.splice(idx, 0, p)
+    const list = cats[toCi].products
+    list.splice(idx, 0, p)
+    const prev = list[idx - 1], next = list[idx + 1]
+    if (prev && next && sectionKey(prev) === sectionKey(next)) list[idx] = { ...p, section: prev.section }
+    else if (sectionKey(p) && sectionKey(prev) !== sectionKey(p) && sectionKey(next) !== sectionKey(p)) list[idx] = { ...p, section: undefined }
     update({ ...d, categories: cats })
   }
+
+  function setSection(ci: number, pid: string, raw: string) {
+    update({ ...d, categories: d.categories.map((c, i) => (i === ci ? { ...c, products: placeBySection(c.products, pid, raw) } : c)) })
+  }
+  const sectionsOf = (ci: number) => [...new Set(d.categories[ci]?.products.map(sectionKey).filter(Boolean))]
 
   function reorderTab(from: number, to: number) {
     if (from === to || to < 0 || to >= d.categories.length) return
@@ -225,7 +235,11 @@ export default function AdminPage({ onSaved }: Props) {
                   <h2 className="dnd-h"><i className={`sel-dot c-${c.color}`} aria-hidden="true" />{c.name}<span className="mac-count">{c.products.length}</span></h2>
                   <ul className="dnd-list">
                     {c.products.map((p, pi) => (
-                      <li key={p.id} data-ci={ci} data-pi={pi}
+                      <Fragment key={p.id}>
+                      {sectionKey(p) !== (pi > 0 ? sectionKey(c.products[pi - 1]) : '') && (
+                        <li className="dnd-sec" data-ci={ci} data-pi={pi}>{sectionKey(p) || 'Sin sección'}</li>
+                      )}
+                      <li data-ci={ci} data-pi={pi}
                         className={`dnd-row${drag?.pid === p.id ? ' dragging' : ''}${over && over.ci === ci && over.pi === pi ? ' before' : ''}`}>
                         <button type="button" className="grip" aria-label={`Mover ${p.name || 'regalo'}`}
                           onPointerDown={(e) => { e.preventDefault(); (e.currentTarget as HTMLElement).releasePointerCapture?.(e.pointerId); setDrag({ ci, pid: p.id }) }}
@@ -240,6 +254,7 @@ export default function AdminPage({ onSaved }: Props) {
                         {gifts[p.id] && <span className="giver"><Icon name="gift" size={14} /></span>}
                         <span className="all-price">{p.price ? price(p.price) : '—'}</span>
                       </li>
+                      </Fragment>
                     ))}
                     <li data-ci={ci} data-pi={c.products.length} className={`dnd-end${over && over.ci === ci && over.pi === c.products.length ? ' before' : ''}`}>
                       {c.products.length === 0 ? 'Suelta aquí' : ''}
@@ -273,6 +288,8 @@ export default function AdminPage({ onSaved }: Props) {
                       {d.categories.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
                     </select></div>
                   <div className="prop"><span>Precio (€)</span><input type="number" min="0" step="0.01" value={Number.isFinite(p.price) ? p.price : ''} onChange={(e) => set({ price: e.target.valueAsNumber })} /></div>
+                  <div className="prop"><span>Sección</span><input list={`sec-${pc.id}`} placeholder="Opcional" value={p.section ?? ''} onChange={(e) => setSection(peek.ci, p.id, e.target.value)} /></div>
+                  <datalist id={`sec-${pc.id}`}>{sectionsOf(peek.ci).map((s) => <option key={s} value={s} />)}</datalist>
                   <div className="prop"><span>Enlace</span><input type="url" placeholder="https://" value={p.url} onChange={(e) => set({ url: e.target.value })} /></div>
                   <div className="prop"><span>Foto (alt)</span><input value={p.imageAlt} placeholder="Describe la foto" onChange={(e) => set({ imageAlt: e.target.value })} /></div>
                   <div className="prop"><span>Ilusión</span><input type="checkbox" checked={!!p.priority} onChange={(e) => set({ priority: e.target.checked })} /></div>
@@ -374,6 +391,9 @@ export default function AdminPage({ onSaved }: Props) {
                           </div>
                           <label className="lb" htmlFor={`u-${p.id}`}>Enlace de la tienda</label>
                           <input id={`u-${p.id}`} className="line" type="url" inputMode="url" placeholder="https://" value={p.url} onChange={(e) => setProd(pi, { url: e.target.value })} />
+                          <label className="lb" htmlFor={`s-${p.id}`}>Sección (opcional)</label>
+                          <input id={`s-${p.id}`} className="line" list={`secl-${cat.id}`} placeholder="Ej: Escritorio" value={p.section ?? ''} onChange={(e) => setSection(sel, p.id, e.target.value)} />
+                          <datalist id={`secl-${cat.id}`}>{sectionsOf(sel).map((s) => <option key={s} value={s} />)}</datalist>
                           <label className="check">
                             <input type="checkbox" checked={!!p.priority} onChange={(e) => setProd(pi, { priority: e.target.checked })} />
                             <span><Icon name="star" size={14} /> Me hace mucha ilusión</span>

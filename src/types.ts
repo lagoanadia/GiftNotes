@@ -18,6 +18,8 @@ export type Product = {
   url: string
   priority?: boolean
   items?: SubItem[]
+  /** Etiqueta opcional para agrupar regalos dentro de su categoría (p. ej. "Escritorio" dentro de "Casa"). */
+  section?: string
 }
 
 export type Category = {

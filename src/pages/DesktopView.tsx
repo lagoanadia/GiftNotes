@@ -1,10 +1,11 @@
-import { useEffect, useRef } from 'react'
+import { Fragment, useEffect, useRef } from 'react'
 import type { Category, Gifts, Wishlist } from '../types'
 import Link from '../components/Link'
 import Photo from '../components/Photo'
 import ProductDetail from '../components/ProductDetail'
 import { navigate } from '../router'
 import { price } from '../format'
+import { groupBySection } from '../sections'
 
 type Props = { data: Wishlist; gifts: Gifts; catId?: string; productId?: string; onGifted: (id: string) => void }
 
@@ -15,8 +16,12 @@ type CardsProps = { cat: Category; gifts: Gifts; from: string }
 function Cards({ cat, gifts, from }: CardsProps) {
   if (cat.products.length === 0) return <p className="mac-empty">Todavía no hay nada aquí ★</p>
   return (
-    <ul className="mac-cards">
-      {cat.products.map((p) => {
+    <>
+      {groupBySection(cat.products).map((g) => (
+        <Fragment key={g.name}>
+          {g.name && <h2 className="sec-label">{g.name}</h2>}
+          <ul className="mac-cards">
+      {g.items.map((p) => {
         const gifted = !!gifts[p.id]
         return (
           <li key={p.id}>
@@ -30,7 +35,10 @@ function Cards({ cat, gifts, from }: CardsProps) {
           </li>
         )
       })}
-    </ul>
+          </ul>
+        </Fragment>
+      ))}
+    </>
   )
 }
 

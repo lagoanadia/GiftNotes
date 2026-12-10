@@ -1,10 +1,11 @@
-import { useEffect, useRef } from 'react'
+import { Fragment, useEffect, useRef } from 'react'
 import type { Gifts, Wishlist } from '../types'
 import Desk from '../components/Desk'
 import Link from '../components/Link'
 import Photo from '../components/Photo'
 import { navigate } from '../router'
 import { price } from '../format'
+import { groupBySection } from '../sections'
 
 type Props = { data: Wishlist; index: number; gifts: Gifts }
 
@@ -37,8 +38,12 @@ export default function CategoryPage({ data, index, gifts }: Props) {
         {cat.products.length === 0
           ? <p className="empty">Todavía no hay nada aquí ★</p>
           : (
-            <ul className="items">
-              {cat.products.map((p) => {
+            <>
+              {groupBySection(cat.products).map((g) => (
+                <Fragment key={g.name}>
+                  {g.name && <h2 className="sec-label">{g.name}</h2>}
+                  <ul className="items">
+              {g.items.map((p) => {
                 const gifted = !!gifts[p.id]
                 return (
                   <li key={p.id}>
@@ -58,7 +63,10 @@ export default function CategoryPage({ data, index, gifts }: Props) {
                   </li>
                 )
               })}
-            </ul>
+                  </ul>
+                </Fragment>
+              ))}
+            </>
           )}
 
         <nav className="pager" aria-label="Pasar página">
