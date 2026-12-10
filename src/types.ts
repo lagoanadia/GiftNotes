@@ -31,7 +31,7 @@ export type Category = {
 }
 
 export type AvatarConfig = {
-  hair: 'straight-short' | 'straight-medium' | 'straight-long' | 'curly-short' | 'curly-medium' | 'curly-long' | 'bun'
+  hair: 'straight-short' | 'straight-medium' | 'straight-long' | 'straight-sleek' | 'curly-short' | 'curly-medium' | 'curly-long' | 'bun'
   face: 'happy' | 'calm' | 'wink'
   outfit: 'tee' | 'hoodie' | 'collar'
   accessory: 'none' | 'glasses' | 'earrings' | 'headband'

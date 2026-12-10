@@ -7,6 +7,7 @@ const BACK: Record<string, string> = {
   'straight-short': 'M56 100 C 46 54 72 26 100 26 C 128 26 154 54 144 100 C 120 110 80 110 56 100 Z',
   'straight-medium': 'M54 98 C 42 52 70 24 100 24 C 130 24 158 52 146 98 C 150 116 150 134 144 146 C 128 154 72 154 56 146 C 50 134 50 116 54 98 Z',
   'straight-long': 'M52 98 C 38 50 68 22 100 22 C 132 22 162 50 148 98 C 154 130 156 158 148 178 C 130 190 70 190 52 178 C 44 158 46 130 52 98 Z',
+  'straight-sleek': 'M57 96 C 54 56 74 34 100 34 C 126 34 146 56 143 96 C 144 120 144 140 140 158 C 126 162 74 162 60 158 C 56 140 56 120 57 96 Z',
   'curly-short': 'M54 98 Q 40 86 48 70 Q 40 52 58 44 Q 62 24 84 28 Q 100 14 116 28 Q 138 24 142 44 Q 160 52 152 70 Q 160 86 146 98 C 120 106 80 106 54 98 Z',
   'curly-medium': 'M50 104 Q 32 92 42 74 Q 30 52 52 42 Q 56 20 82 26 Q 100 10 118 26 Q 144 20 148 42 Q 170 52 158 74 Q 168 92 150 104 Q 154 124 138 128 C 118 112 82 112 62 128 Q 46 124 50 104 Z',
   'curly-long': 'M50 104 Q 32 92 42 74 Q 30 52 52 42 Q 56 20 82 26 Q 100 10 118 26 Q 144 20 148 42 Q 170 52 158 74 Q 168 92 150 104 Q 170 120 158 138 Q 168 156 150 168 Q 130 180 100 178 Q 70 180 50 168 Q 32 156 42 138 Q 30 120 50 104 Z',
@@ -19,7 +20,7 @@ export default function Avatar({ config, className, thumb, view = '0 0 200 200' 
   const clip = 'av-' + useId().replace(/[^a-zA-Z0-9]/g, '')
   const { hair, face, outfit, accessory } = config
   const lid = (n: string) => (thumb ? undefined : `layer-${n}`)
-  const front = hair === 'bun' ? 'bun' : hair === 'straight-long' ? 'curtain' : hair.startsWith('curly') ? 'curly' : 'fringe'
+  const front = hair === 'bun' ? 'bun' : hair === 'straight-sleek' ? 'sleek' : hair === 'straight-long' ? 'curtain' : hair.startsWith('curly') ? 'curly' : 'fringe'
   const R = thumb ? 150 : 100
   return (
     <svg className={`avatar-svg${className ? ` ${className}` : ''}`} viewBox={view} preserveAspectRatio={thumb ? 'xMidYMid slice' : undefined} role={thumb ? 'presentation' : 'img'} aria-label={thumb ? undefined : 'Your avatar'} aria-hidden={thumb ? true : undefined}
@@ -97,6 +98,11 @@ export default function Avatar({ config, className, thumb, view = '0 0 200 200' 
           {front === 'fringe' && <>
             <path className="av-hair" d="M57 92 C 53 52 76 31 100 31 C 128 31 149 52 143 92 C 138 74 130 64 118 60 C 104 70 80 70 66 78 C 62 82 59 86 57 92 Z" />
             <path className="av-hair-hi" opacity=".7" d="M74 50 C 84 39 104 35 122 41 C 104 41 88 45 74 50 Z" />
+          </>}
+          {front === 'sleek' && <>
+            <path className="av-hair" d="M100 33 C 74 33 56 52 57 90 C 58 98 60 102 62 104 C 64 90 70 72 82 62 C 90 56 96 54 100 52 Z" />
+            <path className="av-hair" d="M100 33 C 126 33 144 52 143 90 C 142 98 140 102 138 104 C 136 90 130 72 118 62 C 110 56 104 54 100 52 Z" />
+            <path className="av-hair-hi" opacity=".7" d="M72 48 C 82 40 94 37 100 38 C 90 41 80 46 72 48 Z" />
           </>}
           {front === 'curtain' && <>
             <path className="av-hair" d="M100 33 C 72 33 52 54 52 100 C 52 114 54 122 52 132 C 66 118 64 86 80 66 C 88 58 96 54 100 52 Z" />

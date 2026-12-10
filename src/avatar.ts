@@ -4,7 +4,7 @@ import type { AvatarConfig } from './types'
 type Opt<T extends string = string> = { id: T; label: string }
 
 export const HAIR_STYLES: Opt<AvatarConfig['hair']>[] = [
-  { id: 'straight-short', label: 'Straight, short' }, { id: 'straight-medium', label: 'Straight, medium' }, { id: 'straight-long', label: 'Straight, long' },
+  { id: 'straight-short', label: 'Straight, short' }, { id: 'straight-medium', label: 'Straight, medium' }, { id: 'straight-long', label: 'Straight, long' }, { id: 'straight-sleek', label: 'Straight, sleek' },
   { id: 'curly-short', label: 'Curly, short' }, { id: 'curly-medium', label: 'Curly, medium' }, { id: 'curly-long', label: 'Curly, long' },
   { id: 'bun', label: 'Bun' },
 ]
