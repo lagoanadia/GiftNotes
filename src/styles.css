@@ -760,3 +760,4 @@ html.dark .switch[aria-checked="true"] { background: var(--acc2); }
 .av-thumb[aria-pressed="true"]::after { box-shadow: #1f1f1f 0 0 0 3px inset; }
 /* portada: degradado suave del tema, sin negro */
 .mac-bg::before, .admin-desk::before { background: linear-gradient(110deg, var(--acc0) 0%, var(--acc) 45%, var(--acc2) 75%, var(--verde) 100%) !important; }
+html.dark .mac-bg::before, html.dark .admin-desk::before { background: linear-gradient(110deg, #1c1c1c 0%, #2a2a2a 55%, var(--azul) 130%) !important; }
