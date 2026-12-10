@@ -49,7 +49,7 @@ export default function Avatar({ config, className, thumb, view = '0 0 200 200' 
   const def = HAIRS[hair] ?? HAIRS['straight-short']
   const [browL, browR] = BROW_PATHS[brows]
   const browW = man ? 5 : 4
-  const nx = man ? 3 : 0 // el cuello del hombre es más ancho
+  const nx = man ? -2 : 0 // cuello del hombre un poco más fino
 
   return (
     <svg className={`avatar-svg${className ? ` ${className}` : ''}`} viewBox={view} preserveAspectRatio={thumb ? 'xMidYMid slice' : undefined}
