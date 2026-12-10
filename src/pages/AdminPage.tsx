@@ -225,6 +225,13 @@ export default function AdminPage({ onSaved }: Props) {
                   </ul>
                 </section>
               ))}
+              {d.categories.length > 0 && (
+                <button type="button" className="dnd-box dnd-add" aria-label="Añadir un regalo nuevo" onClick={() => {
+                  const p: Product = { id: uid(), name: '', reason: '', price: 0, image: '', imageAlt: '', url: '' }
+                  update({ ...d, categories: d.categories.map((c, i) => (i === 0 ? { ...c, products: [...c.products, p] } : c)) })
+                  setSel(0); setPeek({ ci: 0, pid: p.id })
+                }}>＋</button>
+              )}
             </div>
             {peek && (() => {
               const pc = d.categories[peek.ci]; const pi = pc?.products.findIndex((x) => x.id === peek.pid) ?? -1

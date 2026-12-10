@@ -373,7 +373,7 @@ textarea.line { resize: none; overflow: hidden; min-height: 44px; }
 .admin-desk { padding: 0 !important; }
 .admin-desk::before { content: ''; display: block; height: 140px; background: linear-gradient(120deg,#fbe4e8,#fdf3d1 50%,#dff1e6); }
 .admin-desk .book { padding: 0 20px 110px; }
-.admin-desk .book::before { content: '⭐' !important; display: block !important; position: static !important; background: none !important; font-size: 56px; line-height: 1; margin-top: -32px; height: auto !important; width: auto !important; }
+.admin-desk .book::before { content: '⭐' !important; display: block !important; position: static !important; background: none !important; font-size: 56px; line-height: 1; margin-top: 12px; height: auto !important; width: auto !important; }
 @media (min-width: 900px) { .admin-desk .book { max-width: 900px; padding-inline: 96px; } }
 .admin-desk .back, .admin-desk a { color: #787774; }
 .admin-desk .title { font-size: 30px; }
@@ -499,3 +499,6 @@ textarea.line { resize: none; overflow: hidden; min-height: 44px; }
 .peek .sub-edit { margin: 8px 0; }
 
 .admin-desk .status { margin-top: 12px; }
+
+.dnd-add { min-height: 56px; border: 1px dashed #c9c8c4; background: none; color: #9b9a97; font-size: 24px; cursor: pointer; }
+.dnd-add:hover { background: #f1f1ef; }
