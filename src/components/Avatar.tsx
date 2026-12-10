@@ -11,14 +11,12 @@ const BACK: Record<string, string> = {
   'curly-short': 'M54 98 Q 40 86 48 70 Q 40 52 58 44 Q 62 24 84 28 Q 100 14 116 28 Q 138 24 142 44 Q 160 52 152 70 Q 160 86 146 98 C 120 106 80 106 54 98 Z',
   'curly-medium': 'M50 104 Q 32 92 42 74 Q 30 52 52 42 Q 56 20 82 26 Q 100 10 118 26 Q 144 20 148 42 Q 170 52 158 74 Q 168 92 150 104 Q 154 124 138 128 C 118 112 82 112 62 128 Q 46 124 50 104 Z',
   'curly-long': 'M50 104 Q 32 92 42 74 Q 30 52 52 42 Q 56 20 82 26 Q 100 10 118 26 Q 144 20 148 42 Q 170 52 158 74 Q 168 92 150 104 Q 170 120 158 138 Q 168 156 150 168 Q 130 180 100 178 Q 70 180 50 168 Q 32 156 42 138 Q 30 120 50 104 Z',
-  'curly-bulky': 'M44 108 Q 20 96 30 70 Q 14 46 40 34 Q 40 8 72 14 Q 100 -4 128 14 Q 160 8 160 34 Q 186 46 170 70 Q 180 96 156 108 Q 160 130 142 134 C 122 120 78 120 58 134 Q 40 130 44 108 Z',
   bun: 'M56 100 C 46 54 72 26 100 26 C 128 26 154 54 144 100 C 120 110 80 110 56 100 Z',
   'side-swept-long': 'M52 98 C 38 50 68 22 100 22 C 132 22 162 50 148 98 C 154 130 156 158 148 178 C 130 190 70 190 52 178 C 44 158 46 130 52 98 Z',
   'bob-bangs': 'M54 98 C 42 52 70 24 100 24 C 130 24 158 52 146 98 C 150 112 150 128 142 138 C 126 146 74 146 58 138 C 50 128 50 112 54 98 Z',
   'twin-buns': 'M56 100 C 46 54 72 26 100 26 C 128 26 154 54 144 100 C 120 110 80 110 56 100 Z',
   'side-ponytail': 'M56 100 C 46 54 72 26 100 26 C 128 26 154 54 144 100 C 120 110 80 110 56 100 Z',
   braids: 'M56 100 C 46 54 72 26 100 26 C 128 26 154 54 144 100 C 120 110 80 110 56 100 Z',
-  'spiky-tufts': 'M56 100 C 48 56 72 28 100 28 C 128 28 152 56 144 100 C 120 108 80 108 56 100 Z',
   'wavy-messy': 'M54 100 C 44 54 70 26 100 26 C 130 26 156 54 146 100 C 120 110 80 110 54 100 Z',
   'man-buzz': '',
   'man-short': 'M56 100 C 48 56 72 30 100 30 C 128 30 152 56 144 100 C 120 108 80 108 56 100 Z',
@@ -33,7 +31,6 @@ const FRONT: Record<string, Front> = {
   curtain: { paths: ['M100 33 C 72 33 52 54 52 100 C 52 114 54 122 52 132 C 66 118 64 86 80 66 C 88 58 96 54 100 52 Z', 'M100 33 C 128 33 148 54 148 100 C 148 114 146 122 148 132 C 134 118 136 86 120 66 C 112 58 104 54 100 52 Z'], hi: 'M68 56 C 76 44 90 38 100 38 C 88 42 78 50 68 56 Z' },
   sleek: { paths: ['M100 33 C 74 33 56 52 57 90 C 58 98 60 102 62 104 C 64 90 70 72 82 62 C 90 56 96 54 100 52 Z', 'M100 33 C 126 33 144 52 143 90 C 142 98 140 102 138 104 C 136 90 130 72 118 62 C 110 56 104 54 100 52 Z'], hi: 'M72 48 C 82 40 94 37 100 38 C 90 41 80 46 72 48 Z' },
   curly: { paths: ['M57 86 C 53 52 76 31 100 31 C 126 31 147 52 143 86 Q 134 70 126 72 Q 120 56 106 62 Q 96 52 84 62 Q 70 56 68 72 Q 62 70 57 86 Z'], hi: 'M76 46 C 86 38 104 36 120 42 C 104 42 90 44 76 46 Z' },
-  curlyBulky: { paths: ['M54 88 C 46 48 72 22 100 22 C 130 22 154 48 146 88 Q 136 66 126 68 Q 120 48 104 54 Q 96 40 82 52 Q 66 46 66 68 Q 56 64 54 88 Z'], hi: 'M72 40 C 84 28 106 26 126 34 C 106 34 90 36 72 40 Z' },
   bun: { paths: ['M57 88 C 55 52 78 32 100 32 C 124 32 145 52 143 88 C 134 66 118 54 100 54 C 82 54 66 66 57 88 Z'], hi: 'M72 52 C 84 42 104 40 124 48 C 104 46 88 48 72 52 Z' },
   buzz: { paths: ['M58 90 C 55 54 76 36 100 36 C 124 36 145 54 142 90 C 138 72 126 62 100 60 C 74 62 62 72 58 90 Z'], hi: 'M78 46 C 88 40 108 40 120 46 C 106 44 90 44 78 46 Z' },
   swept: { paths: ['M57 100 C 50 54 72 28 100 28 C 130 28 150 54 143 104 C 142 114 142 124 146 134 C 136 124 134 106 128 90 C 122 72 108 62 90 64 C 76 66 64 82 62 100 C 60 100 58 102 57 100 Z'], hi: 'M70 46 C 82 36 104 33 124 40 C 104 40 86 44 70 46 Z' },
@@ -45,18 +42,16 @@ const FRONT: Record<string, Front> = {
 }
 const FRONT_OF: Record<string, string> = {
   'straight-short': 'fringe', 'straight-medium': 'fringe', 'straight-long': 'curtain', 'straight-sleek': 'sleek',
-  'curly-short': 'curly', 'curly-medium': 'curly', 'curly-long': 'curly', 'curly-bulky': 'curlyBulky', bun: 'bun',
-  'side-swept-long': 'swept', 'bob-bangs': 'bangs', 'twin-buns': 'bun', 'side-ponytail': 'fringe', braids: 'sleek', 'spiky-tufts': 'fringe', 'wavy-messy': 'messy',
+  'curly-short': 'curly', 'curly-medium': 'curly', 'curly-long': 'curly', bun: 'bun',
+  'side-swept-long': 'swept', 'bob-bangs': 'bangs', 'twin-buns': 'bun', 'side-ponytail': 'fringe', braids: 'sleek', 'wavy-messy': 'messy',
   'man-buzz': 'buzz', 'man-short': 'manShort', 'man-quiff': 'manQuiff', 'man-curly': 'manCurly',
 }
 
 // Piezas extra detrás de la cabeza (moños, coleta, mechones).
 const EXTRA: Record<string, string[]> = {
   'twin-buns': ['M66 20 C 76 20 82 28 82 35 C 82 43 75 48 66 48 C 57 48 50 43 50 35 C 50 28 56 20 66 20 Z', 'M134 20 C 124 20 118 28 118 35 C 118 43 125 48 134 48 C 143 48 150 43 150 35 C 150 28 144 20 134 20 Z'],
-  'side-ponytail': ['M138 54 C 162 48 180 70 177 102 C 175 126 169 142 160 158 C 158 144 156 124 150 108 C 146 92 142 74 136 66 Z'],
-  'spiky-tufts': ['M62 64 C 48 56 36 44 30 26 C 46 28 62 38 74 52 Z', 'M138 64 C 152 56 164 44 170 26 C 154 28 138 38 126 52 Z'],
 }
-const BRAID_Y = [[126, 9, 10], [142, 8.5, 10], [158, 8, 10], [173, 6, 8]]
+const BRAID_Y = [[124, 8.5, 10], [140, 8, 10], [156, 7.5, 10], [172, 7, 10], [187, 5.5, 8]]
 
 const BROW_PATHS: Record<AvatarConfig['brows'], [string, string]> = {
   arched: ['M70 88 C 75 83 85 82 92 86', 'M108 86 C 115 82 125 83 130 88'],
@@ -95,7 +90,6 @@ export default function Avatar({ config, className, thumb, view = '0 0 200 200' 
 
         <g id={lid('back-hair')}>
           {(EXTRA[hair] ?? []).map((d) => <path key={d} className="av-hair" d={d} />)}
-          {hair === 'braids' && [1, -1].map((sg) => BRAID_Y.map(([cy, rx, ry]) => <ellipse key={`${sg}${cy}`} className="av-hair" cx={sg === 1 ? 60 : 140} cy={cy} rx={rx} ry={ry} />))}
           {back && <path className="av-hair" d={back} />}
           {hair === 'bun' && <>
             <path className="av-hair" d="M100 6 C 115 6 126 17 126 30 C 126 39 119 44 110 44 C 104 46 96 46 90 44 C 81 42 74 38 74 30 C 74 17 85 6 100 6 Z" />
@@ -174,8 +168,8 @@ export default function Avatar({ config, className, thumb, view = '0 0 200 200' 
             <circle className="av-white" cx="83.4" cy="97" r="1.2" /><circle className="av-white" cx="119.4" cy="97" r="1.2" />
           </>}
           {eyes === 'star' && <>
-            <path className="av-accent" d="M82 90 Q 84 95 90 96 Q 85 99 86 106 Q 82 102 78 106 Q 79 99 74 96 Q 80 95 82 90 Z" />
-            <path className="av-accent" d="M118 90 Q 120 95 126 96 Q 121 99 122 106 Q 118 102 114 106 Q 115 99 110 96 Q 116 95 118 90 Z" />
+            <path className="av-star" d="M82 90 Q 84 95 90 96 Q 85 99 86 106 Q 82 102 78 106 Q 79 99 74 96 Q 80 95 82 90 Z" />
+            <path className="av-star" d="M118 90 Q 120 95 126 96 Q 121 99 122 106 Q 118 102 114 106 Q 115 99 110 96 Q 116 95 118 90 Z" />
           </>}
           {eyes === 'cross' && <>
             <path className="avs-ink" strokeWidth="3" d="M77 93 C 80 96 84 100 87 103" /><path className="avs-ink" strokeWidth="3" d="M87 93 C 84 96 80 100 77 103" />
@@ -208,6 +202,14 @@ export default function Avatar({ config, className, thumb, view = '0 0 200 200' 
         </g>
 
         <g id={lid('front-hair')}>
+          {hair === 'side-ponytail' && <>
+            <path className="av-hair" d="M138 54 C 166 46 188 74 183 112 C 181 140 175 164 166 188 C 161 170 156 148 150 128 C 146 100 142 76 136 66 Z" />
+            <ellipse className="av-accent" cx="141" cy="60" rx="5" ry="7" />
+          </>}
+          {hair === 'braids' && [1, -1].map((sg) => <g key={sg}>
+            {BRAID_Y.map(([cy, rx, ry], i) => <ellipse key={cy} className="av-hair" cx={(sg === 1 ? 58 : 142) + (i % 2 ? 1.5 : -1.5) * sg} cy={cy} rx={rx} ry={ry} />)}
+            <ellipse className="av-accent" cx={sg === 1 ? 58 : 142} cy="194" rx="6" ry="3.4" />
+          </g>)}
           {front.paths.map((d) => <path key={d} className="av-hair" d={d} />)}
           <path className="av-hair-hi" opacity=".7" d={front.hi} />
         </g>

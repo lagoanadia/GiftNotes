@@ -31,8 +31,8 @@ export type Category = {
 }
 
 export type Gender = 'woman' | 'man'
-export type HairId = 'straight-short' | 'straight-medium' | 'straight-long' | 'straight-sleek' | 'curly-short' | 'curly-medium' | 'curly-long' | 'curly-bulky' | 'bun'
-  | 'side-swept-long' | 'bob-bangs' | 'twin-buns' | 'side-ponytail' | 'braids' | 'spiky-tufts' | 'wavy-messy'
+export type HairId = 'straight-short' | 'straight-medium' | 'straight-long' | 'straight-sleek' | 'curly-short' | 'curly-medium' | 'curly-long' | 'bun'
+  | 'side-swept-long' | 'bob-bangs' | 'twin-buns' | 'side-ponytail' | 'braids' | 'wavy-messy'
   | 'man-buzz' | 'man-short' | 'man-quiff' | 'man-curly'
 export type EyesId = 'dot' | 'happy' | 'wink' | 'closed' | 'wide' | 'star' | 'cross'
 export type BrowsId = 'arched' | 'flat' | 'raised' | 'angry' | 'worried' | 'one-raised'

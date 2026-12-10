@@ -12,10 +12,9 @@ export const HAIR_STYLES: HairOpt[] = [
   { id: 'straight-long', label: 'Straight, long', for: 'woman' }, { id: 'straight-sleek', label: 'Straight, sleek', for: 'woman' },
   { id: 'curly-short', label: 'Curly, short', for: 'woman' }, { id: 'curly-medium', label: 'Curly, medium', for: 'woman' },
   { id: 'curly-long', label: 'Curly, long', for: 'woman' }, { id: 'bun', label: 'Bun', for: 'woman' },
-  { id: 'curly-bulky', label: 'Curly, bulky', for: 'both' },
   { id: 'side-swept-long', label: 'Side-swept, long', for: 'woman' }, { id: 'bob-bangs', label: 'Bob with bangs', for: 'woman' },
   { id: 'twin-buns', label: 'Twin buns', for: 'woman' }, { id: 'side-ponytail', label: 'Side ponytail', for: 'woman' }, { id: 'braids', label: 'Braids', for: 'woman' },
-  { id: 'spiky-tufts', label: 'Spiky tufts', for: 'both' }, { id: 'wavy-messy', label: 'Messy waves', for: 'both' },
+  { id: 'wavy-messy', label: 'Messy waves', for: 'both' },
   { id: 'man-buzz', label: 'Buzz cut', for: 'man' }, { id: 'man-short', label: 'Side part', for: 'man' },
   { id: 'man-quiff', label: 'Quiff', for: 'man' }, { id: 'man-curly', label: 'Short curls', for: 'man' },
 ]

@@ -576,3 +576,5 @@ textarea.line { resize: none; overflow: hidden; min-height: 44px; }
 .avs-outfit-lt { fill: none; stroke: color-mix(in srgb, var(--outfit-color) 50%, #fff); }
 
 .av-eyewide { fill: color-mix(in srgb, var(--skin-base) 8%, #fff); stroke: color-mix(in srgb, var(--hair-base) 30%, #17171b); stroke-width: 2; }
+
+.av-star { fill: #f5c542; }
