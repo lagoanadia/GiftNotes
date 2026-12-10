@@ -83,12 +83,28 @@ export default function DesktopView({ data, gifts, catId, productId, onGifted }:
               {showOnly.description && <p className="mac-intro">{showOnly.description}</p>}
             </section>
           )}
-          {(showOnly ? [showOnly] : data.categories).map((c) => (
-            <section key={c.id} className="mac-col" aria-label={c.name}>
-              {!showOnly && <h2 className="mac-col-h"><i style={{ background: DOT[c.color] }} aria-hidden="true" /><Link to={`/c/${c.id}`}>{c.name}</Link><span className="mac-count">{c.products.length}</span></h2>}
-              <Cards cat={c} gifts={gifts} from={here} />
+          {showOnly ? (
+            <section className="mac-col" aria-label={showOnly.name}>
+              <Cards cat={showOnly} gifts={gifts} from={here} />
             </section>
-          ))}
+          ) : (
+            <div className="toggles">
+              {data.categories.map((c) => (
+                <details key={c.id} className="toggle">
+                  <summary>
+                    <span className="tg-arrow" aria-hidden="true">▸</span>
+                    <i style={{ background: DOT[c.color] }} aria-hidden="true" />
+                    <span className="tg-name">{c.name}</span>
+                    <span className="mac-count">{c.products.length}</span>
+                  </summary>
+                  <div className="tg-body">
+                    {c.description && <p className="tg-desc">{c.description}</p>}
+                    <Cards cat={c} gifts={gifts} from={here} />
+                  </div>
+                </details>
+              ))}
+            </div>
+          )}
         </main>
       </div>
 
