@@ -762,3 +762,9 @@ html.dark .switch[aria-checked="true"] { background: var(--acc2); }
 .mac-bg::before, .admin-desk::before { background: linear-gradient(110deg, var(--acc0) 0%, var(--acc) 45%, var(--acc2) 75%, var(--verde) 100%) !important; }
 html.dark .mac-bg::before, html.dark .admin-desk::before { background: linear-gradient(110deg, #1c1c1c 0%, #2a2a2a 55%, var(--azul) 130%) !important; }
 .loading.quiet { min-height: 100dvh; background: #fff; }
+/* guardar: disco verde si está guardado, rojo parpadeando si no */
+.save-ico { color: #2e9e5b; background: #eaf6ee; box-shadow: none; }
+.save-ico.dirty { color: #d93a3a; background: #fdeaea; box-shadow: 0 0 0 1.5px #d93a3a; animation: save-blink 1s ease-in-out infinite; cursor: pointer; }
+@keyframes save-blink { 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .save-ico.dirty { animation: none; } }
+html.dark .save-ico { filter: invert(1) hue-rotate(180deg); }
