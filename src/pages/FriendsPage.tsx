@@ -4,6 +4,9 @@ import Link from '../components/Link'
 import { askConfirm } from '../components/Ask'
 import { navigate } from '../router'
 import { useFriends } from '../useFriends'
+import { useWishlist } from '../useWishlist'
+import { useTheme } from '../theme'
+import SocialSidebar from '../components/SocialSidebar'
 
 const USER_RE = /^[a-z0-9_.-]{3,20}$/
 
@@ -24,6 +27,8 @@ export default function FriendsPage() {
   const [name, setName] = useState('')
   const [msg, setMsg] = useState('')
   const [busy, setBusy] = useState(false)
+  const { data } = useWishlist(session?.username ?? '')
+  useTheme(data?.theme)
   const u = name.trim().toLowerCase().replace(/^@/, '')
 
   useEffect(() => { if (!session) navigate('/entrar?next=/amigos') }, [session])
@@ -42,9 +47,11 @@ export default function FriendsPage() {
   }
 
   return (
+    <div className="social-layout">
+    <SocialSidebar data={data ?? { title: 'Mi wishlist', subtitle: '', intro: '', categories: [] }} owner={session.username} base={`/u/${session.username}`} />
+    <div className="social-main">
     <div className="fr-bg">
       <main className="fr" id="contenido">
-        <Link to={`/u/${session.username}`} className="fr-back">‹ Mi wishlist</Link>
         <h1>Amigos</h1>
 
         <form className="fr-add" onSubmit={add}>
@@ -100,6 +107,8 @@ export default function FriendsPage() {
           </section>
         )}
       </main>
+    </div>
+    </div>
     </div>
   )
 }

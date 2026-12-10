@@ -773,3 +773,16 @@ html.dark .save-ico { filter: invert(1) hue-rotate(180deg); }
 html.dark .set-theme em { filter: invert(1) hue-rotate(180deg); }
 .dnd-addrow { display: flex; align-items: center; gap: 6px; width: 100%; border: 0; background: none; color: #9b9a97; font: inherit; font-size: 14px; padding: 8px 10px 8px 34px; border-radius: 4px; cursor: pointer; min-height: 36px; }
 .dnd-addrow:hover { background: #f7f7f5; color: #37352f; }
+/* Regalos: aprovechar todo el ancho, categorías en columnas */
+@media (min-width: 900px) {
+  .admin-desk .book > section:has(.dnd), .admin-desk .book > .admin-head { max-width: none; }
+  .dnd { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 16px; align-items: start; }
+  .dnd > .dnd-box { margin: 0 !important; }
+}
+/* Portada y categorías: dos columnas en pantallas anchas */
+@media (min-width: 1300px) {
+  .admin-desk .book > .edit-cols { max-width: none; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 48px; align-items: start; }
+  .edit-cols > .block { margin-top: 0; border-top: 0 !important; padding-top: 0; }
+}
+.fr-bg::before { background: linear-gradient(110deg, var(--acc0) 0%, var(--acc) 45%, var(--acc2) 75%, var(--verde) 100%); }
+html.dark .fr-bg::before { filter: invert(1) hue-rotate(180deg); background: linear-gradient(110deg, #1c1c1c 0%, #2a2a2a 55%, var(--azul) 130%); }

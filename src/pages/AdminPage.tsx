@@ -329,7 +329,7 @@ export default function AdminPage({ onSaved }: Props) {
             })()}
             {d.categories.every((c) => c.products.length === 0) && <p className="status">Aún no hay regalos.</p>}
           </section>
-        ) : (<>
+        ) : (<div className="edit-cols">
         <section aria-labelledby="h-general" className="block">
           <h1 id="h-general" className="title">Portada</h1>
           <label className="lb" htmlFor="f-title">Título</label>
@@ -383,7 +383,7 @@ export default function AdminPage({ onSaved }: Props) {
           )}
         </section>
 
-        </>)}
+        </div>)}
       </main>
     </div>
     </div>
