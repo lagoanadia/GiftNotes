@@ -39,6 +39,9 @@ export default function AdminPage({ onSaved }: Props) {
   const [dirty, setDirty] = useState(false)
   const [status, setStatus] = useState('')
   const [busy, setBusy] = useState(false)
+  const [drag, setDrag] = useState<{ ci: number; pid: string } | null>(null)
+  const [peek, setPeek] = useState<{ ci: number; pid: string } | null>(null)
+  const [over, setOver] = useState<{ ci: number; pi: number } | null>(null)
   const [view, setView] = useState<'edit' | 'all'>('edit')
 
   const saveRef = useRef<() => void>(() => {})
@@ -118,6 +121,35 @@ export default function AdminPage({ onSaved }: Props) {
     if (r?.ok) { setDirty(false); setStatus('¡Guardado! ✓'); onSaved() } else setStatus('Error al guardar. Prueba otra vez.')
   }
 
+  function dragMove(e: React.PointerEvent) {
+    if (!drag) return
+    const el = (document.elementFromPoint(e.clientX, e.clientY) as HTMLElement | null)?.closest('[data-ci]') as HTMLElement | null
+    if (!el) return
+    const ci = Number(el.dataset.ci)
+    let pi = el.dataset.pi !== undefined ? Number(el.dataset.pi) : d.categories[ci].products.length
+    if (el.dataset.pi !== undefined && el.classList.contains('dnd-row')) {
+      const r = el.getBoundingClientRect(); if (e.clientY > r.top + r.height / 2) pi += 1
+    }
+    if (!over || over.ci !== ci || over.pi !== pi) setOver({ ci, pi })
+  }
+  function dragEnd() {
+    if (drag && over) moveTo(drag.ci, drag.pid, over.ci, over.pi)
+    setDrag(null); setOver(null)
+  }
+  function moveTo(fromCi: number, pid: string, toCi: number, toIndex: number) {
+    const from = d.categories[fromCi].products
+    const oldIndex = from.findIndex((x) => x.id === pid)
+    const p = from[oldIndex]
+    if (!p) return
+    let idx = Math.min(toIndex, d.categories[toCi].products.length)
+    if (fromCi === toCi && oldIndex < idx) idx -= 1
+    if (fromCi === toCi && oldIndex === idx) return
+    const cats = d.categories.map((c) => ({ ...c, products: [...c.products] }))
+    cats[fromCi].products.splice(oldIndex, 1)
+    cats[toCi].products.splice(idx, 0, p)
+    update({ ...d, categories: cats })
+  }
+
   function moveProduct(fromCat: number, pid: string, toId: string) {
     const to = d.categories.findIndex((c) => c.id === toId)
     if (to === -1 || to === fromCat) return
@@ -146,47 +178,85 @@ export default function AdminPage({ onSaved }: Props) {
           <span className="save-wrap">
             <button className={`save-ico${dirty ? ' dirty' : ''}`} onClick={save} disabled={busy || !dirty}
               aria-label={dirty ? 'Guardar cambios (Ctrl+S)' : 'Todo guardado'} title={dirty ? 'Guardar (Ctrl+S)' : 'Guardado'}>
-              {busy ? '…' : dirty ? '💾' : '✓'}
+              {busy ? '…' : dirty
+                ? <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v5h8V3"/><rect x="7" y="13" width="10" height="8"/></svg>
+                : <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2e9e5b" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>}
             </button>
-            <span className="save-txt" role="status">{status || (dirty ? 'Sin guardar' : 'Guardado')}</span>
+            <span className="save-txt sr-only" role="status">{status || (dirty ? 'Sin guardar' : 'Guardado')}</span>
             <Link to="/" className="back small">Ver la web ›</Link>
           </span>
         </header>
 
         <nav className="view-tabs" aria-label="Vistas">
-          <button aria-pressed={view === 'edit'} onClick={() => setView('edit')}>✏️ Editar</button>
-          <button aria-pressed={view === 'all'} onClick={() => setView('all')}>🗂️ Todos los regalos</button>
+          <button aria-pressed={view === 'edit'} onClick={() => setView('edit')}>🏠 Portada y categorías</button>
+          <button aria-pressed={view === 'all'} onClick={() => setView('all')}>🎁 Regalos</button>
         </nav>
 
         {view === 'all' ? (
           <section className="block" aria-labelledby="h-all">
-            <h1 id="h-all" className="title">Todos los regalos</h1>
-            <table className="all-table">
-              <thead><tr><th scope="col">Regalo</th><th scope="col">Precio</th><th scope="col">Categoría</th></tr></thead>
-              <tbody>
-                {d.categories.flatMap((c, ci) => c.products.map((p) => (
-                  <tr key={p.id}>
-                    <td><span className="all-name">{p.image ? <img src={p.image} alt="" className="all-img" /> : <span className="all-img">★</span>}{p.name || 'Sin nombre'}{gifts[p.id] && <span className="giver">🎁</span>}</span></td>
-                    <td className="all-price">{p.price ? price(p.price) : "—"}</td>
-                    <td>
-                      <span className="sel-wrap">
-                        <i className={`sel-dot c-${c.color}`} aria-hidden="true" />
-                        <select className="sel" aria-label={`Categoría de ${p.name}`} value={c.id} onChange={(e) => moveProduct(ci, p.id, e.target.value)}>
-                          {d.categories.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
-                        </select>
-                      </span>
-                    </td>
-                  </tr>
-                )))}
-              </tbody>
-            </table>
+            <h1 id="h-all" className="title">🎁 Regalos</h1>
+            <p className="status">Arrastra con <span aria-hidden="true">⋮⋮</span> para cambiar el orden o de grupo.</p>
+            <div className="dnd" onPointerMove={dragMove} onPointerUp={dragEnd} onPointerCancel={() => { setDrag(null); setOver(null) }}>
+              {d.categories.map((c, ci) => (
+                <section key={c.id} className={`dnd-box${over && over.ci === ci ? ' hot' : ''}`} data-ci={ci} aria-label={c.name}>
+                  <h2 className="dnd-h"><i className={`sel-dot c-${c.color}`} aria-hidden="true" />{c.name}<span className="mac-count">{c.products.length}</span></h2>
+                  <ul className="dnd-list">
+                    {c.products.map((p, pi) => (
+                      <li key={p.id} data-ci={ci} data-pi={pi}
+                        className={`dnd-row${drag?.pid === p.id ? ' dragging' : ''}${over && over.ci === ci && over.pi === pi ? ' before' : ''}`}>
+                        <button type="button" className="grip" aria-label={`Mover ${p.name || 'regalo'}`}
+                          onPointerDown={(e) => { e.preventDefault(); (e.currentTarget as HTMLElement).releasePointerCapture?.(e.pointerId); setDrag({ ci, pid: p.id }) }}
+                          onKeyDown={(e) => {
+                            if (e.key === 'ArrowUp' && pi > 0) { e.preventDefault(); moveTo(ci, p.id, ci, pi - 1) }
+                            if (e.key === 'ArrowDown' && pi < c.products.length - 1) { e.preventDefault(); moveTo(ci, p.id, ci, pi + 2) }
+                            if (e.key === 'ArrowLeft' && ci > 0) { e.preventDefault(); moveTo(ci, p.id, ci - 1, 1e9) }
+                            if (e.key === 'ArrowRight' && ci < d.categories.length - 1) { e.preventDefault(); moveTo(ci, p.id, ci + 1, 1e9) }
+                          }}><svg width="10" height="16" viewBox="0 0 10 16" fill="currentColor" aria-hidden="true"><circle cx="2.5" cy="3" r="1.5"/><circle cx="7.5" cy="3" r="1.5"/><circle cx="2.5" cy="8" r="1.5"/><circle cx="7.5" cy="8" r="1.5"/><circle cx="2.5" cy="13" r="1.5"/><circle cx="7.5" cy="13" r="1.5"/></svg></button>
+                        {p.image ? <img src={p.image} alt="" className="all-img" /> : <span className="all-img">★</span>}
+                        <button type="button" className="dnd-name" onClick={() => { setSel(ci); setPeek({ ci, pid: p.id }) }}>{p.name || 'Sin nombre'}</button>
+                        {gifts[p.id] && <span className="giver">🎁</span>}
+                        <span className="all-price">{p.price ? price(p.price) : '—'}</span>
+                      </li>
+                    ))}
+                    <li data-ci={ci} data-pi={c.products.length} className={`dnd-end${over && over.ci === ci && over.pi === c.products.length ? ' before' : ''}`}>
+                      {c.products.length === 0 ? 'Suelta aquí' : ''}
+                    </li>
+                  </ul>
+                </section>
+              ))}
+            </div>
+            {peek && (() => {
+              const pc = d.categories[peek.ci]; const pi = pc?.products.findIndex((x) => x.id === peek.pid) ?? -1
+              const p = pi >= 0 ? pc.products[pi] : undefined
+              if (!p) return null
+              const set = (patch: Partial<Product>) => update({ ...d, categories: d.categories.map((c, i) => i !== peek.ci ? c : { ...c, products: c.products.map((x) => x.id === p.id ? { ...x, ...patch } : x) }) })
+              return (
+                <aside className="peek" aria-label={`Editar ${p.name}`}>
+                  <button type="button" className="peek-x" aria-label="Cerrar" onClick={() => setPeek(null)}>✕</button>
+                  <label className="peek-img">
+                    {p.image ? <img src={p.image} alt="" /> : <span>★ Añadir foto</span>}
+                    <input type="file" accept="image/*" className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; if (f) { setSel(peek.ci); void upload(pi, f) } }} />
+                  </label>
+                  <input className="peek-title" value={p.name} placeholder="Sin nombre" aria-label="Nombre" onChange={(e) => set({ name: e.target.value })} />
+                  <div className="prop"><span>Categoría</span>
+                    <select className="sel" value={pc.id} onChange={(e) => { const to = d.categories.findIndex((c) => c.id === e.target.value); moveTo(peek.ci, p.id, to, 1e9); setPeek({ ci: to, pid: p.id }) }}>
+                      {d.categories.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
+                    </select></div>
+                  <div className="prop"><span>Precio (€)</span><input type="number" min="0" step="0.01" value={Number.isFinite(p.price) ? p.price : ''} onChange={(e) => set({ price: e.target.valueAsNumber })} /></div>
+                  <div className="prop"><span>Enlace</span><input type="url" placeholder="https://" value={p.url} onChange={(e) => set({ url: e.target.value })} /></div>
+                  <div className="prop"><span>Foto (alt)</span><input value={p.imageAlt} placeholder="Describe la foto" onChange={(e) => set({ imageAlt: e.target.value })} /></div>
+                  <div className="prop"><span>Ilusión</span><input type="checkbox" checked={!!p.priority} onChange={(e) => set({ priority: e.target.checked })} /></div>
+                  <div className="prop"><span>Estado</span>{gifts[p.id] ? <button type="button" className="mini-btn" onClick={() => void removeGift(p.id)}>🎁 Regalado · quitar</button> : <em>Libre</em>}</div>
+                  <AutoTextarea className="peek-text" value={p.reason} placeholder="¿Por qué lo quieres?" onChange={(e) => set({ reason: e.target.value })} />
+                  <button type="button" className="mini-btn danger" onClick={() => { if (!confirm(`¿Borrar "${p.name}"?`)) return; update({ ...d, categories: d.categories.map((c, i) => i !== peek.ci ? c : { ...c, products: c.products.filter((x) => x.id !== p.id) }) }); setPeek(null) }}>Borrar regalo</button>
+                </aside>
+              )
+            })()}
             {d.categories.every((c) => c.products.length === 0) && <p className="status">Aún no hay regalos.</p>}
           </section>
         ) : (<>
         <section aria-labelledby="h-general" className="block">
           <h1 id="h-general" className="title">Portada</h1>
-          <label className="lb" htmlFor="f-sub">Subtítulo</label>
-          <input id="f-sub" className="line" value={d.subtitle} onChange={(e) => update({ ...d, subtitle: e.target.value })} />
           <label className="lb" htmlFor="f-title">Título</label>
           <input id="f-title" className="line serif" value={d.title} onChange={(e) => update({ ...d, title: e.target.value })} />
           <label className="lb" htmlFor="f-intro">Presentación</label>
