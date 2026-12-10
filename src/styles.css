@@ -497,3 +497,5 @@ textarea.line { resize: none; overflow: hidden; min-height: 44px; }
 .sub-row input[type=url] { grid-column: 1; }
 .sub-row .mini-btn { grid-column: 2; grid-row: 2; justify-self: end; }
 .peek .sub-edit { margin: 8px 0; }
+
+.admin-desk .status { margin-top: 12px; }
