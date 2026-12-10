@@ -290,15 +290,13 @@ export default function AdminPage({ onSaved }: Props) {
                       {c.products.length === 0 ? 'Suelta aquí' : ''}
                     </li>
                   </ul>
+                  <button type="button" className="dnd-addrow" aria-label={`Añadir regalo en ${c.name}`} onClick={() => {
+                    const p: Product = { id: uid(), name: '', reason: '', price: 0, image: '', imageAlt: '', url: '' }
+                    update({ ...d, categories: d.categories.map((cc, i) => (i === ci ? { ...cc, products: [...cc.products, p] } : cc)) })
+                    setSel(ci); setPeek({ ci, pid: p.id })
+                  }}><Icon name="plus" size={14} /> Añadir</button>
                 </section>
               ))}
-              {d.categories.length > 0 && (
-                <button type="button" className="dnd-box dnd-add" aria-label="Añadir un regalo nuevo" onClick={() => {
-                  const p: Product = { id: uid(), name: '', reason: '', price: 0, image: '', imageAlt: '', url: '' }
-                  update({ ...d, categories: d.categories.map((c, i) => (i === 0 ? { ...c, products: [...c.products, p] } : c)) })
-                  setSel(0); setPeek({ ci: 0, pid: p.id })
-                }}><Icon name="plus" size={22} /></button>
-              )}
             </div>
             {peek && (() => {
               const pc = d.categories[peek.ci]; const pi = pc?.products.findIndex((x) => x.id === peek.pid) ?? -1

@@ -771,3 +771,5 @@ html.dark .save-ico { filter: invert(1) hue-rotate(180deg); }
 .theme-sw { flex-wrap: nowrap; gap: 6px; }
 .theme-sw button { width: 28px; height: 28px; }
 html.dark .set-theme em { filter: invert(1) hue-rotate(180deg); }
+.dnd-addrow { display: flex; align-items: center; gap: 6px; width: 100%; border: 0; background: none; color: #9b9a97; font: inherit; font-size: 14px; padding: 8px 10px 8px 34px; border-radius: 4px; cursor: pointer; min-height: 36px; }
+.dnd-addrow:hover { background: #f7f7f5; color: #37352f; }
