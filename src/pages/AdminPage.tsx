@@ -45,7 +45,7 @@ export default function AdminPage({ onSaved }: Props) {
   const [busy, setBusy] = useState(false)
   const [drag, setDrag] = useState<{ ci: number; pid: string } | null>(null)
   const [peek, setPeek] = useState<{ ci: number; pid: string } | null>(null)
-  const [over, setOver] = useState<{ ci: number; pi: number } | null>(null)
+  const [over, setOver] = useState<{ ci: number; pi: number; sec?: string } | null>(null)
   const [view, setView] = useState<'edit' | 'all' | 'profile'>('edit')
   const [tdrag, setTdrag] = useState<number | null>(null)
   const [tover, setTover] = useState<number | null>(null)
@@ -136,27 +136,31 @@ export default function AdminPage({ onSaved }: Props) {
     if (el.dataset.pi !== undefined && el.classList.contains('dnd-row')) {
       const r = el.getBoundingClientRect(); if (e.clientY > r.top + r.height / 2) pi += 1
     }
-    if (!over || over.ci !== ci || over.pi !== pi) setOver({ ci, pi })
+    const sec = el.dataset.sec ?? ''
+    if (!over || over.ci !== ci || over.pi !== pi || over.sec !== sec) setOver({ ci, pi, sec })
   }
   function dragEnd() {
-    if (drag && over) moveTo(drag.ci, drag.pid, over.ci, over.pi)
+    if (drag && over) moveTo(drag.ci, drag.pid, over.ci, over.pi, over.sec)
     setDrag(null); setOver(null)
   }
-  function moveTo(fromCi: number, pid: string, toCi: number, toIndex: number) {
+  function moveTo(fromCi: number, pid: string, toCi: number, toIndex: number, sec?: string) {
     const from = d.categories[fromCi].products
     const oldIndex = from.findIndex((x) => x.id === pid)
     const p = from[oldIndex]
     if (!p) return
     let idx = Math.min(toIndex, d.categories[toCi].products.length)
     if (fromCi === toCi && oldIndex < idx) idx -= 1
-    if (fromCi === toCi && oldIndex === idx) return
+    if (fromCi === toCi && oldIndex === idx && (sec === undefined || (p.section ?? '') === sec)) return
     const cats = d.categories.map((c) => ({ ...c, products: [...c.products] }))
     cats[fromCi].products.splice(oldIndex, 1)
     const list = cats[toCi].products
     list.splice(idx, 0, p)
-    const prev = list[idx - 1], next = list[idx + 1]
-    if (prev && next && sectionKey(prev) === sectionKey(next)) list[idx] = { ...p, section: prev.section }
-    else if (sectionKey(p) && sectionKey(prev) !== sectionKey(p) && sectionKey(next) !== sectionKey(p)) list[idx] = { ...p, section: undefined }
+    if (sec !== undefined) list[idx] = { ...p, section: sec.trim() ? sec : undefined }
+    else {
+      const prev = list[idx - 1], next = list[idx + 1]
+      if (prev && next && sectionKey(prev) === sectionKey(next)) list[idx] = { ...p, section: prev.section }
+      else if (sectionKey(p) && sectionKey(prev) !== sectionKey(p) && sectionKey(next) !== sectionKey(p)) list[idx] = { ...p, section: undefined }
+    }
     update({ ...d, categories: cats })
   }
 
@@ -241,9 +245,9 @@ export default function AdminPage({ onSaved }: Props) {
                     {c.products.map((p, pi) => (
                       <Fragment key={p.id}>
                       {sectionKey(p) !== (pi > 0 ? sectionKey(c.products[pi - 1]) : '') && (
-                        <li className="dnd-sec" data-ci={ci} data-pi={pi}>{sectionKey(p) || 'Sin sección'}</li>
+                        <li className={`dnd-sec${sectionKey(p) ? '' : ' empty'}`} data-ci={ci} data-pi={pi} data-sec={p.section ?? ''}>{sectionKey(p) ? p.section : ''}</li>
                       )}
-                      <li data-ci={ci} data-pi={pi}
+                      <li data-ci={ci} data-pi={pi} data-sec={p.section ?? ''}
                         className={`dnd-row${drag?.pid === p.id ? ' dragging' : ''}${over && over.ci === ci && over.pi === pi ? ' before' : ''}`}>
                         <button type="button" className="grip" aria-label={`Mover ${p.name || 'regalo'}`}
                           onPointerDown={(e) => { e.preventDefault(); (e.currentTarget as HTMLElement).releasePointerCapture?.(e.pointerId); setDrag({ ci, pid: p.id }) }}
